@@ -71,11 +71,15 @@
     (async function () {
       // [แก้ 2026-11-08] ทุกคนเป็นร่างสุดท้ายเหมือนวันเดโม (สเปก 08 ช.) แต่การกระจายสเตตัสสุ่มคนละแบบ
       // (สเปก 02 ซ.14 ผลรวม 250 เท่ากัน) — โหลดหน้าใหม่ = สุ่มชุดใหม่ ไว้ดูว่าเกมสมดุลไหม
+      // [เพิ่ม 2026-11-28 ซ.16] ?species=dragon,pixie,dragon,dragon กำหนดสายของน้องเอ/บี/ซี/ดี ตามลำดับ (ไม่ใส่ = pixie ทั้งหมด)
+      var สายที่ขอ = (new URLSearchParams(location.search).get("species") || "").split(",");
+      var ลำดับ = 0;
       function slot(uid, name) {
         var ร่างสุดท้าย = window.PET_STAGE_COST.length - 1;
+        var สาย = window.สายพันธุ์หรือค่าเริ่มต้น(สายที่ขอ[ลำดับ++]);
         return {
-          studentUid: uid, studentName: name, speciesKey: "pixie", stage: ร่างสุดท้าย,
-          stats: window.สเตตัสของขั้น(window.สุ่มการกระจายสเตตัส(), ร่างสุดท้าย)
+          studentUid: uid, studentName: name, speciesKey: สาย, stage: ร่างสุดท้าย,
+          stats: window.สเตตัสของขั้น(window.สุ่มการกระจายสเตตัส(null, สาย), ร่างสุดท้าย)
         };
       }
       window.CURRENT_USER = window.__ผู้ใช้ทดสอบ; // ครูในการสร้าง (data layer อ่าน CURRENT_USER)

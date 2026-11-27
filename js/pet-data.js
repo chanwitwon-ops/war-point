@@ -3,7 +3,8 @@
 // ตาม docs/01-requirements/01-spec/20260821-02-pet-points-and-weekly-arena.md
 // หัวข้อ ข. ระบบแต้ม และ ซ. เศรษฐกิจแต้มและตารางการแปลงร่าง
 //
-// ขอบเขตรอบนี้ (ยืนยันกับ user 2026-11-08): ซื้อได้แค่สายพันธุ์เดียวก่อน (Pixie),
+// ขอบเขตรอบนี้ (ยืนยันกับ user 2026-11-08): ~~ซื้อได้แค่สายพันธุ์เดียวก่อน (Pixie)~~
+// [แก้ 2026-11-28 ซ.16] ซื้อได้ Pixie หรือมังกร (ซื้อไข่/ซื้อร่างสุดท้ายรับ speciesKey),
 // คะแนนสอบแปลงเป็นแต้ม 1:1 — ตัวเลขต้นทุน/สเตตัสทั้งหมดอ่านจาก window.PET_STAGE_*
 // (js/pet-config.js) เท่านั้น ห้าม reimplement สูตรคำนวณในไฟล์นี้
 //
@@ -98,8 +99,19 @@
     }
   };
 
-  // ── window.ซื้อไข่(uid) ──
-  window.ซื้อไข่ = async function (uid) {
+  // [เพิ่ม 2026-11-28 สเปก 02 ซ.16] ตรวจสายพันธุ์ที่ผู้ซื้อเลือก — ต้องเป็นสายที่เปิดขาย
+  // (ไม่ส่งมา = pixie เพื่อให้ผู้เรียกแบบเดิมยังทำงานเหมือนเดิม)
+  function สายที่เลือก(speciesKey) {
+    var สาย = speciesKey || window.PET_PURCHASABLE_SPECIES_KEY;
+    if (window.PET_PURCHASABLE_SPECIES.indexOf(สาย) === -1) {
+      throw new Error("ไม่มีสายพันธุ์นี้ให้ซื้อ: " + สาย);
+    }
+    return สาย;
+  }
+
+  // ── window.ซื้อไข่(uid, speciesKey?) ──
+  window.ซื้อไข่ = async function (uid, speciesKey) {
+    var สาย = สายที่เลือก(speciesKey);
     var สถานะปัจจุบัน = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(uid);
 
     if (สถานะปัจจุบัน.pet !== null) {
@@ -114,9 +126,9 @@
       );
     }
 
-    var ต่อขั้น = window.สุ่มการกระจายสเตตัส(); // สเปก 02 ซ.14 — สุ่มครั้งเดียวต่อชีวิต
+    var ต่อขั้น = window.สุ่มการกระจายสเตตัส(null, สาย); // สเปก 02 ซ.14/ซ.16 — สุ่มครั้งเดียวต่อชีวิต ในช่วงของสายนั้น
     var petใหม่ = {
-      speciesKey: window.PET_PURCHASABLE_SPECIES_KEY,
+      speciesKey: สาย,
       stage: 0,
       statsPerStage: ต่อขั้น,
       stats: window.สเตตัสของขั้น(ต่อขั้น, 0),
@@ -124,7 +136,7 @@
     };
 
     var growthHistoryใหม่ = สถานะปัจจุบัน.growthHistory.concat([{
-      speciesKey: window.PET_PURCHASABLE_SPECIES_KEY,
+      speciesKey: สาย,
       reachedStage: 0,
       startedAt: เวลาตอนนี้(),
       endedAt: null
@@ -146,7 +158,8 @@
   // ซื้อร่างสุดท้ายรวดเดียวเมื่อยังไม่มีสัตว์เลี้ยง — ราคา = แต้มสะสมทั้งเส้น (PET_STAGE_CUMULATIVE_COST
   // ของร่างสุดท้าย) ไม่ลด/ไม่เพิ่มราคา, สเตตัส = PET_STAGE_STATS ของร่างสุดท้าย, pointsSpent เท่ากับเดินทีละขั้นครบ
   // ผลลัพธ์จึงเหมือนซื้อไข่แล้ววิวัฒนาการครบทุกขั้นทุกประการ (รีเซ็ตแล้วได้แต้มคืนเต็มตามกฎเดิม)
-  window.ซื้อร่างสุดท้าย = async function (uid) {
+  window.ซื้อร่างสุดท้าย = async function (uid, speciesKey) {
+    var สาย = สายที่เลือก(speciesKey); // [เพิ่ม 2026-11-28 ซ.16]
     var สถานะปัจจุบัน = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(uid);
 
     if (สถานะปัจจุบัน.pet !== null) {
@@ -162,9 +175,9 @@
       );
     }
 
-    var ต่อขั้นใหม่ = window.สุ่มการกระจายสเตตัส(); // สเปก 02 ซ.14
+    var ต่อขั้นใหม่ = window.สุ่มการกระจายสเตตัส(null, สาย); // สเปก 02 ซ.14/ซ.16
     var petใหม่ = {
-      speciesKey: window.PET_PURCHASABLE_SPECIES_KEY,
+      speciesKey: สาย,
       stage: ขั้นสุดท้าย,
       statsPerStage: ต่อขั้นใหม่,
       stats: window.สเตตัสของขั้น(ต่อขั้นใหม่, ขั้นสุดท้าย),
@@ -172,7 +185,7 @@
     };
 
     var growthHistoryใหม่ = สถานะปัจจุบัน.growthHistory.concat([{
-      speciesKey: window.PET_PURCHASABLE_SPECIES_KEY,
+      speciesKey: สาย,
       reachedStage: ขั้นสุดท้าย,
       startedAt: เวลาตอนนี้(),
       endedAt: null
@@ -213,7 +226,9 @@
     var ต่อขั้นเดิม = สถานะปัจจุบัน.pet.statsPerStage || copyOf(window.PET_BASE_PER_STAGE);
     // [2026-11-09] การกระจายที่สุ่มด้วยกติกาเดิม (ผลรวม 50) อาจใช้งบเกินกติกาใหม่ ซึ่ง firestore.rules
     // จะปฏิเสธ — สุ่มใหม่ให้ตามกติกาปัจจุบันแทน (ผลรวมความแข็งแรงยังเท่าเดิม เพราะงบเท่ากันทุกตัว)
-    if (!window.ตรวจการกระจาย(ต่อขั้นเดิม)) ต่อขั้นเดิม = window.สุ่มการกระจายสเตตัส();
+    // [แก้ 2026-11-28 ซ.16] ตรวจ/สุ่มในช่วงของสายตัวเอง
+    var สายเดิม = window.สายพันธุ์หรือค่าเริ่มต้น(สถานะปัจจุบัน.pet.speciesKey);
+    if (!window.ตรวจการกระจาย(ต่อขั้นเดิม, สายเดิม)) ต่อขั้นเดิม = window.สุ่มการกระจายสเตตัส(null, สายเดิม);
     var petใหม่ = {
       speciesKey: สถานะปัจจุบัน.pet.speciesKey,
       stage: ขั้นถัดไป,
@@ -246,7 +261,8 @@
     if (!สถานะปัจจุบัน.pet) {
       throw new Error("ยังไม่มีสัตว์เลี้ยง ซื้อไข่หรือซื้อร่างสุดท้ายก่อน แล้วค่อยสุ่มสเตตัส");
     }
-    var ต่อขั้น = window.สุ่มการกระจายสเตตัส();
+    // [แก้ 2026-11-28 ซ.16] สุ่มใหม่ในช่วงของสายตัวเองเสมอ (มังกรไม่กลายเป็นช่วงของ Pixie)
+    var ต่อขั้น = window.สุ่มการกระจายสเตตัส(null, window.สายพันธุ์หรือค่าเริ่มต้น(สถานะปัจจุบัน.pet.speciesKey));
     var petใหม่ = Object.assign({}, สถานะปัจจุบัน.pet, {
       statsPerStage: ต่อขั้น,
       stats: window.สเตตัสของขั้น(ต่อขั้น, สถานะปัจจุบัน.pet.stage)

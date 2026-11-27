@@ -2,7 +2,8 @@
 // js/pet-config.js — ค่าคงที่ของระบบแต้ม/สัตว์เลี้ยง ตาม
 // docs/01-requirements/01-spec/20260821-02-pet-points-and-weekly-arena.md หัวข้อ ซ.
 //
-// ขอบเขต (ยืนยันกับ user): ซื้อได้แค่สายพันธุ์เดียวก่อน (Pixie), คะแนนสอบแปลงเป็นแต้ม 1:1
+// ขอบเขต (ยืนยันกับ user): ~~ซื้อได้แค่สายพันธุ์เดียวก่อน (Pixie)~~ [แก้ 2026-11-28 ซ.16] ซื้อได้ 2 สาย
+// (Pixie + มังกร — PET_SPECIES ด้านล่าง), คะแนนสอบแปลงเป็นแต้ม 1:1
 //
 // [แก้ 2026-11-08] ค่าสเตตัสเป็น 6 ค่าตามกลไก ง.๑ ของ war-point เอง (ไม่ใช้ชุด
 // SPD/ATK/ACC/DEF/HP ที่พอร์ตมาจาก project_warpoint อีกต่อไป) — แยก "ค่าหลบหลีก" ออกจาก
@@ -22,7 +23,21 @@ window.PET_STAT_LABELS_TH = {
   HP: "พลังชีวิต"
 };
 
-window.PET_SPECIES_LABELS = { pixie: "Pixie" };
+window.PET_SPECIES_LABELS = { pixie: "Pixie", dragon: "มังกร" };
+
+// [เพิ่ม 2026-11-28 สเปก 02 ซ.16] สายพันธุ์ที่ซื้อได้ + ค่าฐานต่อขั้นของแต่ละสาย
+//   Pixie = ซ.12 (สายหลบหลีก "ภูติว่องไว") · มังกร = ซ.15 (สายสมดุล งบ 66.5 อยู่ในเกณฑ์ 67.5 ± 1)
+// ช่วงสุ่ม (±30% รอบค่าฐานของสายตัวเอง) และงบเท่ากันทุกสาย — ช่วงนี้ถูกตรวจซ้ำใน firestore.rules
+window.PET_SPECIES = {
+  pixie: { label: "Pixie", style: "สายหลบหลีก", basePerStage: { SPD: 12, ATK: 7, ACC: 8, EVA: 12, DEF: 4, HP: 7 } },
+  dragon: { label: "มังกร", style: "สายสมดุล", basePerStage: { SPD: 6, ATK: 9, ACC: 7, EVA: 7, DEF: 6, HP: 9 } }
+};
+window.PET_PURCHASABLE_SPECIES = ["pixie", "dragon"];
+
+// คืน key ที่ใช้ได้ (ไม่ส่ง / ไม่รู้จัก = pixie — สัตว์เลี้ยงก่อนมีหลายสายเป็น Pixie ทั้งหมด)
+window.สายพันธุ์หรือค่าเริ่มต้น = function (speciesKey) {
+  return window.PET_SPECIES[speciesKey] ? speciesKey : "pixie";
+};
 
 // ต้นทุนแต้ม "จ่ายเพิ่ม" ต่อขั้น (ไม่ใช่ยอดสะสม) — ดัชนี 0 = ซื้อไข่, 1-4 = ร่างที่ 1-4
 window.PET_STAGE_COST = [1, 5, 10, 15, 20]; // สะสม: 1, 6, 16, 31, 51
@@ -63,10 +78,11 @@ window.PET_BASE_PER_STAGE = PIXIE_PER_STAGE;
 window.PET_STAT_RANDOM_SPREAD = 0.3;
 window.PET_STAT_COST = { SPD: 1, ATK: 2.25, ACC: 1, EVA: 1, DEF: 1, HP: 2.25 };
 
-window.PET_STAT_RANGE_PER_STAGE = (function () {
+// [แก้ 2026-11-28 ซ.16] ช่วงคำนวณต่อสายพันธุ์ รอบค่าฐานของสายนั้น (เดิมคำนวณจาก Pixie อย่างเดียว)
+function ช่วงจากค่าฐาน(ฐานต่อขั้น) {
   var ช่วง = {};
   window.PET_STAT_KEYS.forEach(function (k) {
-    var ฐาน = PIXIE_PER_STAGE[k];
+    var ฐาน = ฐานต่อขั้น[k];
     // ปัดเข้าใน: ต่ำสุดปัดขึ้น สูงสุดปัดลง (กันเศษทศนิยมลอย เช่น 12×1.3 = 15.600000000000001)
     ช่วง[k] = {
       min: Math.ceil(+(ฐาน * (1 - window.PET_STAT_RANDOM_SPREAD)).toFixed(6)),
@@ -74,7 +90,16 @@ window.PET_STAT_RANGE_PER_STAGE = (function () {
     };
   });
   return ช่วง;
-})();
+}
+
+// ช่วงต่อขั้นของทุกสาย: pixie SPD 9–15 ATK 5–9 ACC 6–10 EVA 9–15 DEF 3–5 HP 5–9
+//                     dragon SPD 5–7 ATK 7–11 ACC 5–9 EVA 5–9 DEF 5–7 HP 7–11 (ตรงกับ ซ.16 และ firestore.rules)
+window.PET_STAT_RANGE_BY_SPECIES = {};
+Object.keys(window.PET_SPECIES).forEach(function (key) {
+  window.PET_STAT_RANGE_BY_SPECIES[key] = ช่วงจากค่าฐาน(window.PET_SPECIES[key].basePerStage);
+});
+// ของเดิม (Pixie) — คงไว้ให้โค้ด/เครื่องมือทดสอบที่อ้างชื่อนี้อยู่
+window.PET_STAT_RANGE_PER_STAGE = window.PET_STAT_RANGE_BY_SPECIES.pixie;
 
 // งบที่ใช้ (×4 ให้เป็นจำนวนเต็ม): 4 ต่อแต้มราคา 1 · 9 ต่อแต้มราคา 2.25
 window.งบที่ใช้x4 = function (ค่า) {
@@ -85,9 +110,11 @@ window.PET_STAT_BUDGET_PER_STAGE = window.งบที่ใช้(PIXIE_PER_STA
 window.PET_STAT_BUDGET_TOLERANCE = 1;                                  // ห่างจากงบได้ไม่เกิน ±1 ต่อขั้น
 
 // สุ่มค่าต่อขั้น 6 ค่า (จำนวนเต็ม ในช่วง ใช้งบห่างจาก 67.5 ไม่เกิน 1) — สุ่ม = ฟังก์ชันคืนเลข [0,1) ใส่เองได้ตอนทดสอบ
-window.สุ่มการกระจายสเตตัส = function (สุ่ม) {
+// [แก้ 2026-11-28 ซ.16] speciesKey = สุ่มในช่วงของสายนั้น (ไม่ส่ง = pixie เหมือนเดิม)
+window.สุ่มการกระจายสเตตัส = function (สุ่ม, speciesKey) {
   สุ่ม = สุ่ม || Math.random;
-  var ช่วง = window.PET_STAT_RANGE_PER_STAGE;
+  var สาย = window.สายพันธุ์หรือค่าเริ่มต้น(speciesKey);
+  var ช่วง = window.PET_STAT_RANGE_BY_SPECIES[สาย];
   var คีย์ = window.PET_STAT_KEYS;
   var เป้าx4 = window.PET_STAT_BUDGET_PER_STAGE * 4, คลาดx4 = window.PET_STAT_BUDGET_TOLERANCE * 4;
   for (var ลองใหม่ = 0; ลองใหม่ < 50; ลองใหม่++) {
@@ -103,14 +130,17 @@ window.สุ่มการกระจายสเตตัส = function (ส
       ผล[เลือก] += ต่าง > 0 ? 1 : -1;
     }
   }
-  return Object.assign({}, PIXIE_PER_STAGE); // กันพลาด (ไม่ควรเกิด): ใช้ค่าฐาน Pixie ซึ่งถูกกติกาแน่นอน
+  // กันพลาด (ไม่ควรเกิด): ใช้ค่าฐานของสายนั้นซึ่งถูกกติกาแน่นอน (Pixie 67.5 · มังกร 66.5)
+  return Object.assign({}, window.PET_SPECIES[สาย].basePerStage);
 };
 
-// ตรวจว่าการกระจายต่อขั้นถูกกติกา: ครบ 6 ค่า เป็นจำนวนเต็ม อยู่ในช่วง และใช้งบ 67.5 ± 1 (กติกาเดียวกับ firestore.rules)
-window.ตรวจการกระจาย = function (ค่าต่อขั้น) {
+// ตรวจว่าการกระจายต่อขั้นถูกกติกา: ครบ 6 ค่า เป็นจำนวนเต็ม อยู่ในช่วงของสายนั้น และใช้งบ 67.5 ± 1
+// (กติกาเดียวกับ firestore.rules) — [แก้ 2026-11-28 ซ.16] speciesKey ไม่ส่ง = pixie
+window.ตรวจการกระจาย = function (ค่าต่อขั้น, speciesKey) {
   if (!ค่าต่อขั้น) return false;
+  var ช่วงของสาย = window.PET_STAT_RANGE_BY_SPECIES[window.สายพันธุ์หรือค่าเริ่มต้น(speciesKey)];
   var ผ่าน = window.PET_STAT_KEYS.every(function (k) {
-    var v = ค่าต่อขั้น[k], ช่วง = window.PET_STAT_RANGE_PER_STAGE[k];
+    var v = ค่าต่อขั้น[k], ช่วง = ช่วงของสาย[k];
     return Number.isInteger(v) && v >= ช่วง.min && v <= ช่วง.max;
   });
   return ผ่าน && Math.abs(window.งบที่ใช้x4(ค่าต่อขั้น) - window.PET_STAT_BUDGET_PER_STAGE * 4) <= window.PET_STAT_BUDGET_TOLERANCE * 4;

@@ -236,6 +236,58 @@
     var หลังผิด = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(เก่าผิด);
     log(window.ตรวจการกระจาย(หลังผิด.pet.statsPerStage) && หลังผิด.pet.stage === 1, "วิวัฒนาการแล้วได้การกระจายใหม่ที่ถูกกติกา", JSON.stringify(หลังผิด.pet.statsPerStage));
 
+    // ── 15. [เพิ่ม 2026-11-28 สเปก 02 ซ.16] มังกร สายพันธุ์ที่ 2 ──
+    var ช่วงมังกร = window.PET_STAT_RANGE_BY_SPECIES.dragon;
+    function ในช่วงมังกร(ต่อขั้น) {
+      return window.PET_STAT_KEYS.every(function (k) { return ต่อขั้น[k] >= ช่วงมังกร[k].min && ต่อขั้น[k] <= ช่วงมังกร[k].max; });
+    }
+    var มังกร1 = "dragon-egg-uid";
+    await seedGradedAttempt(มังกร1, 60);
+    await window.ซื้อไข่(มังกร1, "dragon");
+    var ม1 = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(มังกร1);
+    log(ม1.pet.speciesKey === "dragon" && ม1.pet.stage === 0 && ม1.pet.pointsSpent === 1, "ซื้อไข่มังกร: speciesKey dragon ขั้นไข่ ราคา 1 แต้มเท่า Pixie", JSON.stringify(ม1.pet));
+    log(ในช่วงมังกร(ม1.pet.statsPerStage) && window.ตรวจการกระจาย(ม1.pet.statsPerStage, "dragon"), "ไข่มังกร: ค่าต่อขั้นอยู่ในช่วงมังกร + งบ 67.5±1", JSON.stringify(ม1.pet.statsPerStage));
+    log(ม1.growthHistory.length === 1 && ม1.growthHistory[0].speciesKey === "dragon", "บันทึกเส้นทางการเติบโตเก็บสายมังกร");
+
+    var ผิดช่วง = 0;
+    for (var r = 0; r < 30; r++) {
+      var ผลสุ่ม = await window.สุ่มสเตตัสใหม่(มังกร1);
+      if (!ในช่วงมังกร(ผลสุ่ม.statsPerStage) || !window.ตรวจการกระจาย(ผลสุ่ม.statsPerStage, "dragon")) ผิดช่วง++;
+    }
+    var ม1หลังสุ่ม = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(มังกร1);
+    log(ผิดช่วง === 0 && ม1หลังสุ่ม.pet.speciesKey === "dragon", "สุ่มใหม่ 30 ครั้ง ได้ช่วงมังกรทุกครั้ง สายไม่เปลี่ยน", "ผิด " + ผิดช่วง + "/30");
+
+    await window.วิวัฒนาการ(มังกร1);
+    var ม1ขั้น1 = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(มังกร1);
+    log(ม1ขั้น1.pet.stage === 1 && ม1ขั้น1.pet.speciesKey === "dragon" &&
+      JSON.stringify(ม1ขั้น1.pet.statsPerStage) === JSON.stringify(ม1หลังสุ่ม.pet.statsPerStage),
+      "วิวัฒนาการมังกร: คงการกระจายเดิม ไม่ถูกสุ่มใหม่เป็นช่วง Pixie");
+
+    var มังกร2 = "dragon-final-uid";
+    await seedGradedAttempt(มังกร2, 51);
+    await window.ซื้อร่างสุดท้าย(มังกร2, "dragon");
+    var ม2 = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(มังกร2);
+    log(ม2.pet.speciesKey === "dragon" && ม2.pet.stage === 4 && ม2.pet.pointsSpent === 51 && ม2.pointsAvailable === 0 &&
+      JSON.stringify(ม2.pet.stats) === JSON.stringify(window.สเตตัสของขั้น(ม2.pet.statsPerStage, 4)),
+      "ซื้อร่างสุดท้ายมังกร: 51 แต้ม ขั้น 4 สเตตัส = ต่อขั้น × 5", JSON.stringify(ม2.pet.stats));
+
+    // ไม่ส่งสาย = Pixie เหมือนเดิม (ผู้เรียกแบบเก่า)
+    var เดิม = "default-species-uid";
+    await seedGradedAttempt(เดิม, 5);
+    await window.ซื้อไข่(เดิม);
+    var ด = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(เดิม);
+    log(ด.pet.speciesKey === "pixie" && window.ตรวจการกระจาย(ด.pet.statsPerStage, "pixie"), "ซื้อไข่โดยไม่ระบุสาย = Pixie (ช่วง Pixie)");
+
+    await expectThrow(function () { return window.ซื้อไข่("unknown-species-uid", "phoenix"); }, "ซื้อสายที่ไม่เปิดขาย → throw");
+
+    // รีเซ็ต Pixie แล้วเลือกมังกร: แต้มคืนเต็ม
+    await window.รีเซ็ตสัตว์เลี้ยง(เดิม);
+    await window.ซื้อไข่(เดิม, "dragon");
+    var ดใหม่ = await window.โหลดข้อมูลแต้มและสัตว์เลี้ยง(เดิม);
+    log(ดใหม่.pet.speciesKey === "dragon" && ดใหม่.pointsAvailable === 4 && ดใหม่.growthHistory.length === 2 &&
+      ดใหม่.growthHistory.some(function (g) { return g.speciesKey === "pixie" && g.endedAt != null; }),
+      "เจ้าของ Pixie รีเซ็ต (แต้มคืน) แล้วซื้อมังกรได้ ประวัติ Pixie ยังอยู่", "แต้มเหลือ " + ดใหม่.pointsAvailable);
+
   } catch (e) {
     log(false, "เกิด exception ที่ไม่คาดคิดระหว่างรันเทส", e.message);
     console.error(e);

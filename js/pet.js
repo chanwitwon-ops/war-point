@@ -109,6 +109,7 @@
       '<p class="section-title">ยังไม่มีสัตว์เลี้ยง</p>' +
       "<p>ซื้อไข่เพื่อเริ่มเลี้ยงทีละขั้น ราคา " + ราคาไข่ + " แต้ม หรือซื้อ" + esc(window.PET_STAGE_LABELS[ขั้นสุดท้าย]) +
       " รวดเดียว ราคา " + ราคาร่างสุดท้าย + " แต้ม (เท่ากับราคารวมทุกขั้น)</p>" +
+      สร้างตัวเลือกสายพันธุ์() +
       '<div class="btn-row">' +
       '<button type="button" class="btn" id="ปุ่มซื้อไข่"' + (ขาด > 0 ? " disabled" : "") + ">" +
       "ซื้อไข่ (" + ราคาไข่ + " แต้ม)</button>" +
@@ -122,6 +123,24 @@
     }
     html += "</div>";
     return html;
+  }
+
+  // [เพิ่ม 2026-11-28 สเปก 02 ซ.16] เลือกสายพันธุ์ก่อนซื้อ — ใช้กับทั้งปุ่มซื้อไข่และซื้อร่างสุดท้าย
+  // ราคาเท่ากันทุกสาย รายชื่อสาย/ป้ายอ่านจาก pet-config.js (PET_PURCHASABLE_SPECIES, PET_SPECIES)
+  function สร้างตัวเลือกสายพันธุ์() {
+    var html = '<p class="stat-caption">เลือกสายพันธุ์ (ราคาเท่ากันทุกสาย)</p>';
+    window.PET_PURCHASABLE_SPECIES.forEach(function (key, i) {
+      var สาย = window.PET_SPECIES[key];
+      html +=
+        '<label class="choice-row"><input type="radio" name="สายพันธุ์ที่จะซื้อ" value="' + esc(key) + '"' +
+        (i === 0 ? " checked" : "") + "><span>" + esc(สาย.label) + " — " + esc(สาย.style) + "</span></label>";
+    });
+    return html;
+  }
+
+  function สายพันธุ์ที่เลือก() {
+    var ที่เลือก = document.querySelector('input[name="สายพันธุ์ที่จะซื้อ"]:checked');
+    return ที่เลือก ? ที่เลือก.value : window.PET_PURCHASABLE_SPECIES[0];
   }
 
   // ── การ์ดสัตว์เลี้ยงปัจจุบัน ──
@@ -197,11 +216,14 @@
 
     html +=
       '<div class="table-scroll"><table><thead><tr>' +
-      "<th>เริ่มเมื่อ</th><th>ไปถึงขั้น</th><th>จบเมื่อ</th>" +
+      "<th>เริ่มเมื่อ</th><th>สายพันธุ์</th><th>ไปถึงขั้น</th><th>จบเมื่อ</th>" +
       "</tr></thead><tbody>";
     เรียงแล้ว.forEach(function (รายการ) {
+      // [เพิ่ม 2026-11-28 ซ.16] มีหลายสายแล้ว — แสดงสายของแต่ละชีวิต (ข้อมูลเดิมไม่มี speciesKey = Pixie)
+      var ชื่อสายของชีวิต = window.PET_SPECIES_LABELS[window.สายพันธุ์หรือค่าเริ่มต้น(รายการ.speciesKey)];
       html +=
         "<tr><td>" + esc(ข้อความ(รายการ.startedAt)) + "</td>" +
+        "<td>" + esc(ชื่อสายของชีวิต) + "</td>" +
         "<td>" + esc(window.PET_STAGE_LABELS[รายการ.reachedStage] || "—") + "</td>" +
         "<td>" + (รายการ.endedAt == null ? "—" : esc(ข้อความ(รายการ.endedAt))) + "</td></tr>";
     });
@@ -214,14 +236,16 @@
     var ปุ่มซื้อ = document.getElementById("ปุ่มซื้อไข่");
     if (ปุ่มซื้อ) {
       ปุ่มซื้อ.addEventListener("click", function () {
-        ทำรายการ(ปุ่มซื้อ, "กำลังซื้อไข่...", function (uid) { return window.ซื้อไข่(uid); });
+        var สาย = สายพันธุ์ที่เลือก(); // อ่านก่อนเริ่มทำรายการ (ซ.16)
+        ทำรายการ(ปุ่มซื้อ, "กำลังซื้อไข่...", function (uid) { return window.ซื้อไข่(uid, สาย); });
       });
     }
 
     var ปุ่มซื้อร่างสุดท้าย = document.getElementById("ปุ่มซื้อร่างสุดท้าย");
     if (ปุ่มซื้อร่างสุดท้าย) {
       ปุ่มซื้อร่างสุดท้าย.addEventListener("click", function () {
-        ทำรายการ(ปุ่มซื้อร่างสุดท้าย, "กำลังซื้อร่างสุดท้าย...", function (uid) { return window.ซื้อร่างสุดท้าย(uid); });
+        var สาย = สายพันธุ์ที่เลือก(); // ซ.16
+        ทำรายการ(ปุ่มซื้อร่างสุดท้าย, "กำลังซื้อร่างสุดท้าย...", function (uid) { return window.ซื้อร่างสุดท้าย(uid, สาย); });
       });
     }
 

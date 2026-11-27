@@ -206,15 +206,31 @@ service cloud.firestore {
       // (SPD 9–15, ATK 5–9, ACC 6–10, EVA 9–15, DEF 3–5, HP 5–9)
       // [แก้ 2026-11-09] เลิกตรวจ "ผลรวม = 50 × ขั้น" → ตรวจ "งบ" แทน (ATK/HP แต้มละ 2.25 ค่าอื่น 1
       // งบ 67.5 ± 1 ต่อขั้น) คิดเป็นจำนวนเต็ม ×4: 4×(SPD+ACC+EVA+DEF) + 9×(ATK+HP) อยู่ใน 266n–274n
-      function statsValid(st, n) {
-        return st.keys().hasOnly(["SPD", "ATK", "ACC", "EVA", "DEF", "HP"]) &&
-          st.SPD is int && st.ATK is int && st.ACC is int && st.EVA is int && st.DEF is int && st.HP is int &&
-          st.SPD >= 9 * n && st.SPD <= 15 * n &&
+      // [แก้ 2026-11-28 สเปก 02 ซ.16] ช่วงตรวจตามสายพันธุ์ (มังกร = ±30% รอบค่าฐาน 6/9/7/7/6/9)
+      // ต้องตรงกับ PET_STAT_RANGE_BY_SPECIES ใน js/pet-config.js
+      //   pixie : SPD 9–15, ATK 5–9,  ACC 6–10, EVA 9–15, DEF 3–5, HP 5–9
+      //   dragon: SPD 5–7,  ATK 7–11, ACC 5–9,  EVA 5–9,  DEF 5–7, HP 7–11
+      // งบ 67.5 ± 1 ต่อขั้นเท่ากันทุกสาย
+      function pixieRange(st, n) {
+        return st.SPD >= 9 * n && st.SPD <= 15 * n &&
           st.ATK >= 5 * n && st.ATK <= 9 * n &&
           st.ACC >= 6 * n && st.ACC <= 10 * n &&
           st.EVA >= 9 * n && st.EVA <= 15 * n &&
           st.DEF >= 3 * n && st.DEF <= 5 * n &&
-          st.HP >= 5 * n && st.HP <= 9 * n &&
+          st.HP >= 5 * n && st.HP <= 9 * n;
+      }
+      function dragonRange(st, n) {
+        return st.SPD >= 5 * n && st.SPD <= 7 * n &&
+          st.ATK >= 7 * n && st.ATK <= 11 * n &&
+          st.ACC >= 5 * n && st.ACC <= 9 * n &&
+          st.EVA >= 5 * n && st.EVA <= 9 * n &&
+          st.DEF >= 5 * n && st.DEF <= 7 * n &&
+          st.HP >= 7 * n && st.HP <= 11 * n;
+      }
+      function statsValid(st, n, sp) {
+        return st.keys().hasOnly(["SPD", "ATK", "ACC", "EVA", "DEF", "HP"]) &&
+          st.SPD is int && st.ATK is int && st.ACC is int && st.EVA is int && st.DEF is int && st.HP is int &&
+          (sp == "pixie" ? pixieRange(st, n) : (sp == "dragon" && dragonRange(st, n))) &&
           4 * (st.SPD + st.ACC + st.EVA + st.DEF) + 9 * (st.ATK + st.HP) >= 266 * n &&
           4 * (st.SPD + st.ACC + st.EVA + st.DEF) + 9 * (st.ATK + st.HP) <= 274 * n;
       }
@@ -231,7 +247,10 @@ service cloud.firestore {
           // [แก้ 2026-11-09] แต้มที่ใช้ต้องตรงราคาสะสมของขั้น (PET_STAGE_CUMULATIVE_COST ใน
           // js/pet-config.js: 1, 6, 16, 31, 51) — เดิมเขียน stage 4 + pointsSpent 0 ได้ฟรี
           request.resource.data.pet.pointsSpent == [1, 6, 16, 31, 51][request.resource.data.pet.stage] &&
-          statsValid(request.resource.data.pet.stats, request.resource.data.pet.stage + 1)));
+          // [แก้ 2026-11-28 ซ.16] สายพันธุ์ต้องเป็นสายที่เปิดขาย และสเตตัสตรวจตามช่วงของสายนั้น
+          request.resource.data.pet.speciesKey in ["pixie", "dragon"] &&
+          statsValid(request.resource.data.pet.stats, request.resource.data.pet.stage + 1,
+                     request.resource.data.pet.speciesKey)));
       allow delete: if false; // ไม่มีการลบสัตว์เลี้ยงทิ้ง — รีเซ็ตคือเขียน pet ใหม่ทับ ไม่ใช่ลบเอกสาร
     }
   }

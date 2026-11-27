@@ -58,6 +58,34 @@
         // สีแสงเก็บจากเฟรมคลิป (เป็นสีของเอฟเฟกต์ในคลิป ไม่ใช่สี UI จึงไม่ได้มาจาก token)
         glow: ["rgba(255,255,250,1)", "rgba(255,248,200,0.95)", "rgba(255,236,150,0.45)", "rgba(255,230,140,0)"]
       }
+    },
+    // [เพิ่ม 2026-11-28 สเปก 02 ซ.16] มังกร — คลิป Seedance 2.0 Mini 4 ท่า (ไม่มี projectile.mp4: ใช้ castRelease)
+    // ทุกคลิปสร้างจากภาพตั้งต้นเดียวกัน กรอบตัวตอนต้น/ท้ายคลิปตรงกันทุกท่า (x 212–589 y 32–471 คลาดไม่เกิน 2px)
+    // จึงไม่ต้องมี fit · หันขวาทุกท่า ถอย/หลบไปทางซ้ายเอง จึงไม่ต้อง flip (วัดจริง 2026-11-28 ดู log)
+    dragon: {
+      base: "assets/pets/dragon/",
+      // hit: ข้ามลำแสงสีขาวที่ AI ใส่มาเอง (เฟรม 3–12) เริ่มที่ท่าเบ้หน้ากลางแรงกระแทก
+      // dodge: ข้ามช่วงย่อตัวเตรียมกระโดด (กระโดดจริงเริ่ม 0.75 วินาที)
+      startOffset: { idle: 0, cast: 0, hit: 0.55, dodge: 0.6 },
+      flip: { dodge: false, hit: false },
+      // ลูกไฟกลมหลุดจากปากที่ 1.75 วินาที (เฟรม 42) แกนลูกศูนย์กลาง (706, 259) กว้างราว 57px
+      // หลังจากนั้น AI ยืดเป็นสายไฟถึงขอบจอ → ลบทุกพิกเซลทางขวาของ x 650 (ปลายจมูกไปไกลสุด ~642)
+      castRelease: {
+        at: 1.75,
+        // [แก้ 2026-11-28] size 70 → 90: ผู้ใช้เห็นว่าลูกเล็กดูเหมือน "ถุย" มากกว่าปล่อยพลัง
+        x: 706, y: 259, size: 90,
+        eraseRightOf: 650,
+        eraseAll: true,
+        // สีเก็บจากเฟรมคลิป: แกน (254,235,178) → กลาง (248,199,89) → ขอบ (250,177,63)
+        glow: ["rgba(254,240,190,1)", "rgba(250,205,95,0.95)", "rgba(250,170,60,0.5)", "rgba(245,140,45,0)"],
+        // [เพิ่ม 2026-11-28] เอฟเฟกต์ไฟ (แสงวาบตอนปล่อย / หางไฟ / ไฟระเบิดตอนโดน) — สีโทนเดียวกับไฟในคลิป
+        // เติมแดงเข้มที่ขอบ (230,80,30 — ขอบเปลวไฟในคลิปเฟรม 44–48) ให้ดูเป็นไฟ ไม่ใช่แสงเหลืองล้วน
+        fx: {
+          flash: ["rgba(255,240,180,0.9)", "rgba(250,160,50,0.55)", "rgba(230,80,30,0.2)"],
+          trail: ["rgba(255,225,140,0.9)", "rgba(250,150,50,0.75)", "rgba(230,80,30,0.4)"],
+          burst: ["rgba(255,245,200,0.95)", "rgba(250,170,60,0.8)", "rgba(230,80,30,0.45)"]
+        }
+      }
     }
   };
 
@@ -173,6 +201,9 @@
             var ส่วนขวา = ctx.getImageData(x0, 0, canvas.width - x0, canvas.height);
             var px = ส่วนขวา.data;
             for (var i = 0; i < px.length; i += 4) {
+              // [เพิ่ม 2026-11-28] eraseAll: ลบทุกพิกเซลทางขวาของจุดปล่อย (มังกร — ลูกไฟสีส้ม/แดงไม่เข้าเกณฑ์
+              // "สว่างขาวเหลือง" ด้านล่าง จะค้างเป็นลูกซ้อน · ใช้ได้เพราะใบสั่งงานคลิปกำหนดให้ปากเป็นจุดขวาสุดของตัว)
+              if (ปล่อย.eraseAll) { px[i + 3] = 0; continue; }
               // สว่างขาวเหลือง = แกนก้อนพลัง/ประกาย · อมฟ้า (b > r) = วงแสงฟุ้งรอบก้อน
               // ปีก/ตัว/คทาเป็นเขียว-น้ำตาล (b < r เสมอ) จึงไม่โดนลบ
               if ((px[i] > 200 && px[i + 1] > 190) || px[i + 2] > px[i]) px[i + 3] = 0;
@@ -314,11 +345,13 @@
     var canvasลูก = ที่วาง.querySelector(".battle-projectile");
     var ctxลูก = canvasลูก.getContext("2d", { willReadFrequently: true });
     var วิดีโอลูก = { A: วิดีโอเงียบ(), B: วิดีโอเงียบ() };
-    blobของ(configA.base + "projectile.mp4").then(function (u) { วิดีโอลูก.A.src = u; }).catch(function (e) { console.error(e); });
-    blobของ(configB.base + "projectile.mp4").then(function (u) { วิดีโอลูก.B.src = u; }).catch(function (e) { console.error(e); });
+    // [แก้ 2026-11-28] โหลดคลิป projectile เฉพาะสายที่ไม่มี castRelease (มังกรไม่มีไฟล์นี้ — กัน 404)
+    if (!configA.castRelease) blobของ(configA.base + "projectile.mp4").then(function (u) { วิดีโอลูก.A.src = u; }).catch(function (e) { console.error(e); });
+    if (!configB.castRelease) blobของ(configB.base + "projectile.mp4").then(function (u) { วิดีโอลูก.B.src = u; }).catch(function (e) { console.error(e); });
     var ลูกที่ใช้ = null;
     var rectลูกที่ใช้ = null;
     var แสงที่ใช้ = null;   // สีแสงของ castRelease — ถ้ามี วาดก้อนพลังด้วยโค้ดแทนคลิป projectile
+    var fxที่ใช้ = null;     // [เพิ่ม 2026-11-28] castRelease.fx ของผู้ยิง (มังกร) — null = ลูกพลังแบบเดิม
     var หยุดวาดลูก = false;
     (function วนวาดลูก(ตอนนี้) {
       if (หยุดวาดลูก) return;
@@ -333,7 +366,10 @@
     // ก้อนแสงแบบเดียวกับในคลิปท่าร่าย: แกนขาว → เหลืองอ่อน → แสงฟุ้งจางออก (กระพริบเบาๆ)
     function วาดก้อนแสง(ตอนนี้) {
       var w = canvasลูก.width, h = canvasลูก.height;
-      var กระพริบ = 1 + 0.06 * Math.sin(ตอนนี้ / 70);
+      // [แก้ 2026-11-28] ลูกไฟ (fx) กระพริบแรงและไม่เป็นจังหวะ ให้ดูเป็นเปลวไฟที่ลุกอยู่ ไม่ใช่ก้อนนิ่งๆ
+      var กระพริบ = fxที่ใช้
+        ? 1 + 0.1 * Math.sin(ตอนนี้ / 37) + 0.06 * Math.sin(ตอนนี้ / 13)
+        : 1 + 0.06 * Math.sin(ตอนนี้ / 70);
       ctxลูก.clearRect(0, 0, w, h);
       var g = ctxลูก.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, (w / 2) * กระพริบ);
       // แกนทึบขาวราว 1 ใน 3 ของรัศมี (ตรงกับก้อนในคลิปที่แกนสว่างจัด) แล้วค่อยฟุ้งจางออก
@@ -375,6 +411,34 @@
       canvasลูก.style.top = (y - canvasลูก.offsetHeight / 2) + "px";
     }
 
+    // [เพิ่ม 2026-11-28] เอฟเฟกต์ไฟ (เฉพาะสายที่ตั้ง castRelease.fx — มังกร) ผู้ใช้เห็นว่าลูกไฟเปล่าๆ
+    // "ดูเหมือนถุยอะไรออกมามากกว่าปล่อยพลัง" → เพิ่มแสงวาบตอนปล่อย หางไฟระหว่างบิน และไฟระเบิดตอนโดน
+    // เป็น div ชั่วคราวใน .battle-arena (z-index 3 ระดับเดียวกับลูกพลัง) ลบตัวเองเมื่อจบ
+    // สีมาจาก config (เก็บจากคลิป ไม่ใช่สี UI) · ผู้ใช้ตั้งลดการเคลื่อนไหว = ไม่สร้างเอฟเฟกต์
+    var ลดการเคลื่อนไหว = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function เอฟเฟกต์ไฟ(x, y, ขนาด, สี, นาน, ปลายทาง) {
+      if (ลดการเคลื่อนไหว) return;
+      นาน = นาน / ความเร็ว;
+      var d = document.createElement("div");
+      d.style.cssText =
+        "position:absolute;pointer-events:none;border-radius:50%;z-index:3;" +
+        "left:" + (x - ขนาด / 2) + "px;top:" + (y - ขนาด / 2) + "px;width:" + ขนาด + "px;height:" + ขนาด + "px;" +
+        "background:radial-gradient(circle," + สี[0] + " 0%," + สี[1] + " 40%," + สี[2] + " 70%,rgba(0,0,0,0) 100%);" +
+        // เบลอขอบให้เปลวแต่ละก้อนกลืนกันเป็นหางไฟ (ไม่เห็นเป็นลูกปัดเรียงกัน)
+        "filter:blur(" + Math.max(1, Math.round(ขนาด * 0.08)) + "px);" +
+        "opacity:1;transform:translate(0,0) scale(1);" +
+        "transition:transform " + นาน + "ms ease-out,opacity " + นาน + "ms ease-in;";
+      สนาม.appendChild(d);
+      // สองเฟรมให้เบราว์เซอร์วาดสภาพเริ่มก่อน แล้วค่อยเปลี่ยน → transition ทำงาน
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          d.style.transform = "translate(" + (ปลายทาง.dx || 0) + "px," + (ปลายทาง.dy || 0) + "px) scale(" + ปลายทาง.scale + ")";
+          d.style.opacity = "0";
+        });
+      });
+      setTimeout(function () { d.remove(); }, นาน + 60);
+    }
+
     function ยิงตรงไปหา(ฝั่งเป้าหมาย, ฝั่งผู้ยิง, โดน) {
       return new Promise(function (resolve) {
         var config = ฝั่งผู้ยิง === "A" ? configA : configB;
@@ -394,8 +458,10 @@
           canvasลูก.style.width = ขนาด + "px";
           canvasลูก.style.height = ขนาด + "px";
           แสงที่ใช้ = ปล่อย.glow;
+          fxที่ใช้ = ปล่อย.fx || null;
           ลูกที่ใช้ = null;
         } else {
+          fxที่ใช้ = null;
           canvasลูก.width = 200;            // ขนาดเดิมของ canvas ลูกพลังจากคลิป
           canvasลูก.height = 120;
           canvasลูก.style.width = "";
@@ -421,14 +487,39 @@
         วางลูก(ต้น.x, ต้น.y);
         canvasลูก.style.opacity = "1";
 
+        var fx = fxที่ใช้;
+        // [เพิ่ม 2026-11-28] แสงวาบที่ปากตอนปล่อย — บอกว่า "ปล่อยพลัง" ไม่ใช่แค่ก้อนหลุดออกมา
+        if (fx) เอฟเฟกต์ไฟ(ต้น.x, ต้น.y, ขนาด * 1.2, fx.flash, 220, { scale: 1.7 });
+
         var เริ่ม = performance.now();
+        var ก่อนX = ต้น.x, ก่อนY = ต้น.y;
         (function ก้าว(ตอนนี้) {
           var t = Math.min(1, (ตอนนี้ - เริ่ม) / นาน);
-          วางลูก(ต้น.x + (ปลายX - ต้น.x) * t, ต้น.y + (ปลายY - ต้น.y) * t);
+          var x = ต้น.x + (ปลายX - ต้น.x) * t, y = ต้น.y + (ปลายY - ต้น.y) * t;
+          วางลูก(x, y);
+          // หางไฟ: ทิ้งเปลวเล็กๆ ไว้ตามทางทุกเฟรม แต่ละเปลวหดและลอยขึ้นเล็กน้อยแล้วจางหาย
+          if (fx && t < 1) {
+            // 2 เปลวต่อเฟรม (ตำแหน่งนี้กับครึ่งทางจากเฟรมก่อน) ให้หางต่อเนื่องแม้เฟรมกระตุก
+            var ส่าย = ขนาด * 0.1;
+            [[x, y], [(x + ก่อนX) / 2, (y + ก่อนY) / 2]].forEach(function (จุด) {
+              เอฟเฟกต์ไฟ(จุด[0] + (Math.random() - 0.5) * ส่าย, จุด[1] + (Math.random() - 0.5) * ส่าย,
+                ขนาด * (0.6 + Math.random() * 0.25), fx.trail, 300, { dy: -ขนาด * 0.3, scale: 0.15 });
+            });
+          }
+          ก่อนX = x; ก่อนY = y;
           if (t < 1) {
             requestAnimationFrame(ก้าว);
           } else {
             canvasลูก.style.opacity = "0";
+            // ไฟระเบิดตอนเข้าเป้า: วงไฟใหญ่ + สะเก็ดไฟกระจายออกรอบทิศ (พลาด = ไม่มี)
+            if (fx && โดน) {
+              เอฟเฟกต์ไฟ(x, y, ขนาด * 1.8, fx.burst, 380, { scale: 2.6 });
+              for (var i = 0; i < 8; i++) {
+                var มุม = (i / 8) * Math.PI * 2 + Math.random() * 0.5;
+                var ไกล = ขนาด * (1 + Math.random() * 0.6);
+                เอฟเฟกต์ไฟ(x, y, ขนาด * 0.4, fx.trail, 450, { dx: Math.cos(มุม) * ไกล, dy: Math.sin(มุม) * ไกล, scale: 0.2 });
+              }
+            }
             resolve();
           }
         })(เริ่ม);
