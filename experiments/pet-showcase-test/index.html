@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ทดสอบ สเปก 02 ซ.17 (โชว์สัตว์เลี้ยงบน pet.html) แยกจาก Firebase — base ชี้ root ให้ path คลิป assets/pets/... ตรงกับหน้าจริง -->
+  <base href="../../">
+  <title>ทดสอบโชว์สัตว์เลี้ยง</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pet-animation.css">
+  <script>
+    // ?fail=1 — จำลองคลิปโหลดไม่ได้ (ซ.17 ข้อ 5) · ?rm=1 — จำลองผู้ใช้ตั้ง "ลดการเคลื่อนไหว" (ข้อ 4)
+    var q = new URLSearchParams(location.search);
+    if (q.get("fail")) { var f0 = window.fetch; window.fetch = function (u) { return /idle\.mp4/.test(u) ? Promise.resolve(new Response("", { status: 404 })) : f0.apply(this, arguments); }; }
+    if (q.get("rm")) { var m0 = window.matchMedia; window.matchMedia = function (s) { return /reduced-motion/.test(s) ? { matches: true } : m0.call(window, s); }; }
+  </script>
+  <script src="js/pet-animation.js"></script>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 16px; }
+    .grid h2 { font-size: 15px; margin: 0 0 6px; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div><h2>มังกร ร่างสุดท้าย</h2><div class="card pet-card"><div id="t1"></div></div></div>
+    <div><h2>มังกร ก่อนร่างสุดท้าย (เงา)</h2><div class="card pet-card"><div id="t2"></div></div></div>
+    <div><h2>Pixie ร่างสุดท้าย</h2><div class="card pet-card"><div id="t3"></div></div></div>
+    <div><h2>Pixie ก่อนร่างสุดท้าย (เงา)</h2><div class="card pet-card"><div id="t4"></div></div></div>
+    <div><h2>สายที่ไม่มีใน config (ต้องคืน null)</h2><div class="card pet-card"><div id="t5">ว่าง</div></div></div>
+  </div>
+  <script>
+    window.ผลทดสอบ = {
+      t1: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t1"), "dragon", { เงา: false, ชื่อ: "มังกร" }),
+      t2: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t2"), "dragon", { เงา: true, ชื่อ: "มังกร" }),
+      t3: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t3"), "pixie", { เงา: false, ชื่อ: "Pixie" }),
+      t4: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t4"), "pixie", { เงา: true, ชื่อ: "Pixie" }),
+      t5: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t5"), "unicorn", {})
+    };
+  </script>
+</body>
+</html>

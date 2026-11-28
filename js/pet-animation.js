@@ -317,6 +317,73 @@
     return svg + "</svg>";
   }
 
+  // ── [เพิ่ม 2026-11-28 สเปก 02 ซ.17] โชว์สัตว์เลี้ยงบนหน้า pet.html ──
+  // window.สร้างโชว์สัตว์เลี้ยง(ที่วาง, speciesKey, { เงา: bool, ชื่อ: string }) → { ทำลาย } | null
+  //   ร่างสุดท้าย: คลิปท่ายืน (idle.mp4) เล่นวน ตัดพื้นหลังด้วยคีย์สีเดียวกับฉากต่อสู้ บนฉากโคลอสเซียมเดียวกัน
+  //   ก่อนร่างสุดท้าย (เงา: true): วาดเป็นเงาทึบสี --bg-arena (ขอบแสงจาก CSS) — คลิปมีแต่หน้าตาร่างสุดท้าย
+  //   โหลดคลิปเดียว (ไม่ใช่ 4 ท่าแบบเวทีต่อสู้) · ลดการเคลื่อนไหว: วาดเฟรมแรกครั้งเดียว ไม่เล่นวน
+  //   หน้าวาดการ์ดใหม่ทุกครั้งที่กดปุ่ม → canvas หลุดจากหน้าเมื่อไหร่ก็หยุดวาดและหยุดวิดีโอเอง
+  window.สร้างโชว์สัตว์เลี้ยง = function (ที่วาง, speciesKey, ตัวเลือก) {
+    var config = PET_CLIP_CONFIG[speciesKey];
+    if (!config || !ที่วาง) return null;
+    ตัวเลือก = ตัวเลือก || {};
+    var เงา = !!ตัวเลือก.เงา;
+    var ชื่อ = ตัวเลือก.ชื่อ || speciesKey;
+    var คำอธิบาย = เงา ? "เงาของ" + ชื่อ + " — ยังไม่ถึงร่างสุดท้าย" : ชื่อ + " ร่างสุดท้าย";
+
+    ที่วาง.innerHTML =
+      '<div class="battle-arena pet-showcase' + (เงา ? " is-silhouette" : "") + '" role="img">' +
+        สร้างฉากโคลอสเซียม() +
+        '<div class="battle-side"><canvas class="battle-sprite" width="864" height="496"></canvas></div>' +
+        (เงา ? '<p class="pet-showcase-caption">ถึงร่างสุดท้ายแล้วจะเห็นตัวจริง</p>' : "") +
+      "</div>";
+    var สนาม = ที่วาง.querySelector(".pet-showcase");
+    สนาม.setAttribute("aria-label", คำอธิบาย);
+    var canvas = ที่วาง.querySelector("canvas");
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var สีเงา = getComputedStyle(document.documentElement).getPropertyValue("--bg-arena").trim();
+    var ลดการเคลื่อนไหว = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    var v = วิดีโอเงียบ();
+    v.loop = !ลดการเคลื่อนไหว;
+    var หยุด = false;
+
+    function วาดเฟรม() {
+      วาดแบบคีย์สี(ctx, v, canvas.width, canvas.height, null, null);
+      if (เงา) {
+        // source-in: ทาสีเงาเฉพาะพิกเซลที่ยังทึบหลังคีย์สี (= ตัวละคร) รูปทรงเดิม รายละเอียดหายหมด
+        ctx.globalCompositeOperation = "source-in";
+        ctx.fillStyle = สีเงา;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalCompositeOperation = "source-over";
+      }
+    }
+    function ทำลาย() { หยุด = true; v.pause(); }
+    function วนวาด() {
+      if (หยุด) return;
+      if (!canvas.isConnected) { ทำลาย(); return; }
+      if (v.readyState >= 2) วาดเฟรม();
+      requestAnimationFrame(วนวาด);
+    }
+
+    blobของ(config.base + "idle.mp4").then(function (url) {
+      v.src = url;
+      if (ลดการเคลื่อนไหว) {
+        v.addEventListener("loadeddata", function () { if (!หยุด) วาดเฟรม(); }, { once: true });
+        return;
+      }
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* autoplay ถูกบล็อก — ยังวาดเฟรมแรกได้ */ });
+      วนวาด();
+    }).catch(function (e) {
+      // คลิปโหลดไม่ได้: ซ่อนกล่องภาพทั้งกล่อง ปุ่มอื่นบนหน้ายังใช้ได้ตามปกติ (ซ.17 ข้อ 5)
+      console.error(e);
+      ที่วาง.innerHTML = "";
+    });
+
+    return { ทำลาย: ทำลาย };
+  };
+
   window.สร้างเวทีต่อสู้ = function (ที่วาง, speciesA, speciesB) {
     var configA = PET_CLIP_CONFIG[speciesA];
     var configB = PET_CLIP_CONFIG[speciesB];

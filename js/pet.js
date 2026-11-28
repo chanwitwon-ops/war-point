@@ -94,7 +94,18 @@
     html += สร้างบันทึกการเติบโต(ข้อมูล.growthHistory);
 
     ที่วาง.innerHTML = html;
+    ผูกภาพสัตว์เลี้ยง(ข้อมูล);
     ผูกปุ่ม(ข้อมูล);
+  }
+
+  // [เพิ่ม 2026-11-28 สเปก 02 ซ.17] ร่างสุดท้าย = คลิปตัวจริง · ก่อนร่างสุดท้าย = เงา · ไม่มีสัตว์ = ไม่มีภาพ
+  // ภาพเป็นส่วนเสริม — ถ้าโหลด pet-animation.js ไม่ได้หรือสายนี้ไม่มีคลิป ก็แค่ไม่มีภาพ ปุ่มอื่นยังใช้ได้
+  function ผูกภาพสัตว์เลี้ยง(ข้อมูล) {
+    var กล่อง = document.getElementById("กล่องภาพสัตว์เลี้ยง");
+    if (!กล่อง || !ข้อมูล.pet || typeof window.สร้างโชว์สัตว์เลี้ยง !== "function") return;
+    var สัตว์ = ข้อมูล.pet;
+    var ชื่อสาย = (window.PET_SPECIES_LABELS || {})[สัตว์.speciesKey] || สัตว์.speciesKey;
+    window.สร้างโชว์สัตว์เลี้ยง(กล่อง, สัตว์.speciesKey, { เงา: สัตว์.stage < ขั้นสุดท้าย, ชื่อ: ชื่อสาย });
   }
 
   // ── การ์ดซื้อไข่ (ยังไม่มีสัตว์เลี้ยง) ──
@@ -154,6 +165,8 @@
     var html =
       '<div class="card pet-card">' +
       '<p class="section-title">สัตว์เลี้ยงปัจจุบัน</p>' +
+      // ภาพสัตว์เลี้ยง (สเปก 02 ซ.17) — js/pet-animation.js วาดลงกล่องนี้หลัง innerHTML (ดู ผูกภาพสัตว์เลี้ยง)
+      '<div id="กล่องภาพสัตว์เลี้ยง"></div>' +
       '<p class="pet-species">สายพันธุ์: ' + esc(ชื่อสาย) + "</p>" +
       '<p class="pet-stage-name">ขั้นปัจจุบัน: <strong>' + esc(window.PET_STAGE_LABELS[ขั้น] || "—") + "</strong></p>" +
       '<div class="progress-row">' +
