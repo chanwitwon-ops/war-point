@@ -118,13 +118,12 @@
   aspect-ratio: 864 / 496;
 }
 
-.battle-side.is-ko { opacity: 0.35; filter: grayscale(1); }
-
-.battle-side.is-blocking { animation: battle-shield 0.7s ease-out; border-radius: 50%; }
-@keyframes battle-shield {
-  0%   { box-shadow: 0 0 0 0 var(--state-info-on-arena); }
-  40%  { box-shadow: 0 0 0 10px var(--state-info-on-arena); }
-  100% { box-shadow: 0 0 0 0 transparent; }
+/* [แก้ 2026-12-07] น็อกเอาต์: ค่อยๆ จางเป็นเงาช้าลง (1.2 วิ) หลังท่าล้มค้างแล้ว — ตอนกลับไปต้นใช้ 0.6 วิ ของ .battle-side
+   ลบวงเกราะสีฟ้าตอนบล็อกออกแล้ว (ผู้ใช้เห็นว่าดูเพี้ยน) บล็อกใช้ท่ากระโดดหลบแทนไปก่อน */
+.battle-side.is-ko {
+  opacity: 0.35;
+  filter: grayscale(1);
+  transition: opacity 1.2s ease-in, filter 1.2s ease-in;
 }
 
 .battle-float {
@@ -208,7 +207,6 @@
 @media (prefers-reduced-motion: reduce) {
   .arena-hud-fill { transition: none; }
   .battle-float.is-showing { animation: none; opacity: 1; }
-  .battle-side.is-blocking { animation: none; }
   /* กองเชียร์ ธง และเปลวไฟหยุดนิ่ง สำหรับผู้ที่ตั้งค่าลดการเคลื่อนไหว */
   .bd-crowd, .bd-flag, .bd-flame,
   .battle-arena.is-cheering .bd-crowd { animation: none; }

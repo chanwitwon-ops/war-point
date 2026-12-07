@@ -686,6 +686,8 @@ select {
 .vs-mark { margin: 6px 0; text-align: center; font-size: var(--text-xs); color: var(--ink-muted); }
 .bracket-status { margin: 10px 0 0; font-size: var(--text-sm); }
 .bracket-match .btn-row { margin-top: 10px; }
+/* [เพิ่ม 2026-12-07 ผู้ใช้] ปุ่มดูการต่อสู้ = ปุ่มหลักเต็มความกว้างการ์ด (เดิมเป็นลิงก์จาง ครูมองไม่เห็น) */
+.bracket-match .btn-watch { width: 100%; }
 
 /* [เพิ่ม 2026-11-09] ผังกี่รอบก็ได้ — 1 คอลัมน์ต่อรอบ เลื่อนแนวนอนในกล่องถ้าแคบ (ใช้ token เดิมเท่านั้น) */
 .bracket-rounds { gap: 16px; overflow-x: auto; padding-bottom: 4px; }

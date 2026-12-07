@@ -36,6 +36,12 @@
   }
 
   function เริ่มหลังรู้บทบาท() {
+    // [แก้ 2026-12-07 ผู้ใช้] หัวข้อตรงกับชื่อเมนู/ไทล์ของแต่ละบทบาท (js/nav.js) — ครู "รายการส่งงาน" · นักเรียน "งานที่ส่งแล้ว"
+    if (window.CURRENT_USER.role === "student") {
+      var หัวข้อ = document.querySelector("h1");
+      if (หัวข้อ) หัวข้อ.textContent = "งานที่ส่งแล้ว";
+      document.title = "งานที่ส่งแล้ว · war-point";
+    }
     // ลิงก์ "ใส่ข้อมูลตัวอย่าง" ซ่อนไว้ตั้งแต่ต้นใน HTML แล้ว (class="hidden")
     // โชว์เฉพาะ teacher ไว้ใช้เตรียมข้อมูลทดสอบ — student ไม่ควรเห็นเครื่องมือ dev นี้
     // [แก้ 2026-11-11 B4] และเฉพาะตอนรันในเครื่อง — เว็บจริงไม่มี seed.html แล้ว (firebase.json ignore)
@@ -265,22 +271,26 @@
   }
 
   function สร้างตาราง(รายการ) {
+    // [แก้ 2026-12-07 ผู้ใช้] นักเรียนเห็นแต่งานของตัวเอง — ตัดคอลัมน์ "นักเรียน" (ชื่อตัวเองซ้ำทุกแถว)
+    // แล้วโชว์คะแนนบนมือถือด้วย (หน้านี้มีไว้ "ดูคะแนนที่ครูตรวจ" เดิมคะแนนถูกซ่อนบนจอแคบ)
+    var เป็นนักเรียน = window.CURRENT_USER && window.CURRENT_USER.role === "student";
+    var classคะแนน = เป็นนักเรียน ? "" : ' class="hide-mobile"';
     var html =
       "<table><thead><tr>" +
-      "<th>นักเรียน</th>" +
+      (เป็นนักเรียน ? "" : "<th>นักเรียน</th>") +
       "<th>ชุดที่ทำ</th>" +
       "<th>สถานะ</th>" +
-      '<th class="hide-mobile">คะแนน</th>' +
+      "<th" + classคะแนน + ">คะแนน</th>" +
       '<th class="hide-mobile">ส่งเมื่อ</th>' +
       "</tr></thead><tbody>";
 
     รายการ.forEach(function (a) {
       html +=
         '<tr class="clickable-row" data-id="' + esc(a.id) + '">' +
-        "<td>" + esc(a.studentNickname) + "</td>" +
+        (เป็นนักเรียน ? "" : "<td>" + esc(a.studentNickname) + "</td>") +
         "<td>" + esc(a.quizSetTitle) + "</td>" +
         "<td>" + ป้ายสถานะ(a.status) + "</td>" +
-        '<td class="hide-mobile">' + (a.scoreAwarded == null ? "—" : esc(a.scoreAwarded)) + "</td>" +
+        "<td" + classคะแนน + ">" + (a.scoreAwarded == null ? "—" : esc(a.scoreAwarded)) + "</td>" +
         '<td class="hide-mobile">' + esc(a.submittedAt) + "</td>" +
         "</tr>";
     });

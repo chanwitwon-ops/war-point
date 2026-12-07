@@ -330,8 +330,12 @@ async function takeS7S8(page, ui, mark) {
   await ui.go(`/tournament.html?tournamentId=${encodeURIComponent(TOURNAMENT_ID)}`, `a[href*="tournament-match"]`);
   await wait(1500);
   mark("▶ S7 ผังทัวนาเมนต์");
-  await wait(2500);
   const link = page.locator(`a[href*="match=${MATCH_ID}"]`).first();
+  // [แก้ 2026-12-07] ปุ่ม "▶ ดูการต่อสู้คู่นี้" (เดิมลิงก์เล็ก) อยู่ขอบล่างจอ ซับ N10 บังพอดีตอนกด
+  // → เลื่อนการ์ดคู่ให้อยู่กลางจอก่อน ปุ่มจะอยู่เหนือแถบซับ
+  await wait(800);
+  await ui.center(page.locator(".bracket-match").first());
+  await wait(1700);
   await ui.tap(link, 36);
   await page.waitForURL(/tournament-match\.html/);
   await page.waitForSelector("#ปุ่มเล่น:not([disabled])", { timeout: 30000 });

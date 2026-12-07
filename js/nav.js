@@ -6,29 +6,42 @@
 // ─────────────────────────────────────────────────────────────
 
 (function () {
-  var เมนู = [
-    { href: "home.html", ชื่อ: "หน้าหลัก" },
-    { href: "quiz-attempts.html", ชื่อ: "รายการส่งงาน" },
-    { href: "quiz-sets.html", ชื่อ: "รายการชุดข้อสอบ" },
-    { href: "quiz-set-new.html", ชื่อ: "สร้างชุดข้อสอบ", teacherOnly: true },
-    { href: "tournament.html", ชื่อ: "ทัวนาเมนต์" },
-    { href: "pet.html", ชื่อ: "สัตว์เลี้ยงของฉัน", studentOnly: true }
-  ];
+  // [แก้ 2026-12-07 ผู้ใช้] เมนูแยกตามบทบาท — นักเรียนใช้ชื่อและลำดับเดียวกับไทล์บนหน้าหลัก (js/home.js)
+  // ครูคงเดิม · เมนูของอีกบทบาทไม่ถูกสร้างใน DOM เลย (ซ่อน ไม่ใช่ disable)
+  var เมนูตามบทบาท = {
+    teacher: [
+      { href: "home.html", ชื่อ: "หน้าหลัก" },
+      { href: "quiz-attempts.html", ชื่อ: "รายการส่งงาน" },
+      { href: "quiz-sets.html", ชื่อ: "รายการชุดข้อสอบ" },
+      { href: "quiz-set-new.html", ชื่อ: "สร้างชุดข้อสอบ" },
+      { href: "tournament.html", ชื่อ: "ทัวนาเมนต์" }
+    ],
+    student: [
+      { href: "home.html", ชื่อ: "หน้าหลัก" },
+      { href: "pet.html", ชื่อ: "สัตว์เลี้ยงของฉัน" },
+      { href: "quiz-sets.html", ชื่อ: "ทำแบบทดสอบ" },
+      { href: "quiz-attempts.html", ชื่อ: "งานที่ส่งแล้ว" },
+      { href: "tournament.html", ชื่อ: "สนามประลอง" }
+    ]
+  };
+  // ก่อนรู้บทบาท (รอ auth-ready) แสดงแค่หน้าหลัก — ไม่ให้ชื่อเมนูของอีกบทบาทโผล่วูบ
+  var เมนูก่อนรู้บทบาท = [{ href: "home.html", ชื่อ: "หน้าหลัก" }];
 
   // ชื่อไฟล์ของหน้าที่กำลังเปิดอยู่ เอาไว้ขีดเส้นใต้เมนูที่ตรงกัน
   var หน้าปัจจุบัน = location.pathname.split("/").pop() || "home.html";
 
+  function ลิงก์เมนู(รายการ) {
+    return รายการ.map(function (m) {
+      var เป็นหน้านี้ = m.href === หน้าปัจจุบัน;
+      // [เพิ่ม 2026-12-06 รีวิว] aria-current ให้โปรแกรมอ่านหน้าจอบอกได้ว่าอยู่หน้าไหน (เดิมบอกแค่ด้วยสีพื้น)
+      return '<a href="' + m.href + '"' + (เป็นหน้านี้ ? ' class="active" aria-current="page"' : "") + ">" + m.ชื่อ + "</a>";
+    }).join("");
+  }
+
   // แบรนด์เป็นลิงก์กลับหน้าหลักด้วย
   // [แก้ 2026-12-06] ห่อเมนูด้วย .nav-links เพื่อจัดวางแบบเดียวกันทั้งมือถือและจอใหญ่ (css/style.css)
   var html = '<div class="navbar"><a class="brand" href="home.html">🎮 war-point</a><nav class="nav-links" aria-label="เมนูหลัก">';
-  เมนู.forEach(function (m) {
-    var เป็นหน้านี้ = m.href === หน้าปัจจุบัน;
-    var active = เป็นหน้านี้ ? " active" : "";
-    var class์ = (m.teacherOnly ? "nav-teacher-only" : "") + (m.studentOnly ? "nav-student-only" : "") + active;
-    // [เพิ่ม 2026-12-06 รีวิว] aria-current ให้โปรแกรมอ่านหน้าจอบอกได้ว่าอยู่หน้าไหน (เดิมบอกแค่ด้วยสีพื้น)
-    html += '<a href="' + m.href + '"' + (class์ ? ' class="' + class์.trim() + '"' : "") +
-      (เป็นหน้านี้ ? ' aria-current="page"' : "") + ">" + m.ชื่อ + "</a>";
-  });
+  html += ลิงก์เมนู(เมนูก่อนรู้บทบาท);
   // ช่องว่างสำหรับแสดงชื่อคนที่ล็อกอินอยู่ (เติมค่าโดย auth-guard.js)
   // ปุ่มสลับโหมดมืด/สว่าง (js/theme.js ผูกการกดและเปลี่ยนไอคอนให้)
   html += '</nav><button type="button" class="theme-toggle" data-theme-toggle aria-label="สลับโหมดมืด/สว่าง">☀️</button>' +
@@ -66,23 +79,13 @@
     จัดเมนูที่เลือกไว้กลาง();
   }
 
-  // เมนูเฉพาะ teacher (เช่น "สร้างชุดข้อสอบ") ต้องรอรู้บทบาทก่อนถึงจะซ่อนได้
-  // (ตอน render ครั้งแรกยังไม่รู้ role — ใช้ auth-ready ที่ auth-guard.js ยิงมาทีหลัง)
-  // ต้อง render เมนูทันทีแบบไม่รอ เพราะ auth-guard.js เองก็ต้องการ #navUser
+  // เมนูตามบทบาทต้องรอรู้ role ก่อน (ใช้ auth-ready ที่ auth-guard.js ยิงมาทีหลัง)
+  // ต้อง render แถบทันทีแบบไม่รอ เพราะ auth-guard.js เองก็ต้องการ #navUser
   // อยู่แล้วตอนมันทำงาน (ถ้ารอ auth-ready ก่อน จะทำให้ #navUser ยังไม่มีตอนนั้น)
   window.addEventListener("auth-ready", function () {
-    if (window.CURRENT_USER && window.CURRENT_USER.role !== "teacher") {
-      document.querySelectorAll(".nav-teacher-only").forEach(function (el) {
-        el.classList.add("hidden");
-      });
-    }
-    // เมนูเฉพาะนักเรียน (เช่น "สัตว์เลี้ยงของฉัน") ซ่อนจากครู
-    if (window.CURRENT_USER && window.CURRENT_USER.role !== "student") {
-      document.querySelectorAll(".nav-student-only").forEach(function (el) {
-        el.classList.add("hidden");
-      });
-    }
-    // ซ่อนเมนูของอีกบทบาทแล้วความกว้างแถบเปลี่ยน + ชื่อผู้ใช้เพิ่งเติม → จัดใหม่
+    var บทบาท = window.CURRENT_USER && window.CURRENT_USER.role;
+    if (แถบเมนู && เมนูตามบทบาท[บทบาท]) แถบเมนู.innerHTML = ลิงก์เมนู(เมนูตามบทบาท[บทบาท]);
+    // เมนูเปลี่ยนแล้วความกว้างแถบเปลี่ยน + ชื่อผู้ใช้เพิ่งเติม → จัดใหม่
     จัดเมนูที่เลือกไว้กลาง();
   });
 })();
