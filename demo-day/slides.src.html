@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>war-point · RAISE-2 Demo Day</title>
+<!-- ไฟล์ต้นฉบับ: แก้ที่นี่แล้วรัน node demo-day/build_slides.js → slides.html (ฝังภาพในไฟล์เดียว) -->
+<!-- ฟอนต์ Mitr/Anuphan ตามชุดเครื่องมือ Demo Day — ถ้าเครื่องไม่มีเน็ตจะใช้ฟอนต์ไทยของเครื่องแทน (Leelawadee UI / Noto Sans Thai) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Mitr:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* token จาก DESIGN.md (ธีมเกมโหมดมืด ข้อ 1.3.1 + 2.1–2.4) — ห้ามใช้สีดิบใน rule ด้านล่าง */
+:root {
+  --bg-dark: #16171D;
+  --bg-dark-deep: #0A0B0E;
+  --surface-arena: #1E2247;
+  --surface-arena-alt: #2B3163;
+  --border-arena: #3C4480;
+  --ink-arena: #F6F8FF;
+  --ink-arena-muted: #AEB7DE;
+  --ink-on-bright: #171B2A;
+  --bright-yellow: #FFD21E;
+  --bright-teal: #00B3C8;
+  --bright-orange: #FF6A13;
+  --bright-green: #21C46A;
+  --bright-lavender: #C4A5FF;
+  --state-info-on-arena: #3ED8EB;
+  --state-warn-on-arena: #FFD21E;
+  --state-success-on-arena: #21C46A;
+  --white: #FFFFFF;
+  --radius-md: 14px; --radius-lg: 22px; --radius-pill: 999px;
+  --font-sys: "Leelawadee UI", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+  --font-head: "Mitr", var(--font-sys);
+  --font-body: "Anuphan", var(--font-sys);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg-dark-deep); overflow: hidden; }
+body { font-family: var(--font-body); color: var(--ink-arena); }
+
+/* เวที 1920×1080 ย่อขยายให้พอดีจอ */
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.slide { position: absolute; inset: 0; padding: 96px 120px; display: none; flex-direction: column;
+  background: radial-gradient(1200px 700px at 85% 10%, var(--surface-arena) 0%, var(--bg-dark) 60%); }
+.slide.on { display: flex; }
+
+h1, h2, .big { font-family: var(--font-head); font-weight: 600; line-height: 1.15; }
+h2 { font-size: 72px; margin-bottom: 48px; }
+p, li, .t { font-size: 40px; line-height: 1.45; }
+.muted { color: var(--ink-arena-muted); }
+.kicker { font-size: 32px; color: var(--state-info-on-arena); font-weight: 600; letter-spacing: .02em; margin-bottom: 20px; }
+.hl { color: var(--bright-yellow); }
+
+/* ภาพหน้าจอจริง */
+.shot { border-radius: var(--radius-lg); border: 3px solid var(--border-arena); box-shadow: 0 18px 50px rgba(0,0,0,.5); display: block; }
+.cap { font-size: 32px; color: var(--ink-arena-muted); margin-top: 16px; }
+
+/* แผ่น 1 */
+.s1 { flex-direction: row; align-items: center; gap: 80px; }
+.s1 .left { flex: 1; }
+.s1 h1 { font-size: 150px; margin-bottom: 32px; white-space: nowrap; }
+.s1 h1 .dot { color: var(--bright-yellow); }
+.s1 .one { font-size: 48px; line-height: 1.4; }
+.s1 .shot { width: 720px; }
+
+/* แผ่น 2 */
+.s2 { justify-content: center; }
+.s2 .row { display: flex; align-items: center; gap: 96px; }
+.s2 .big { font-family: var(--font-body); /* Mitr วาดเลข 0 มีขีดทับ อ่านเป็น Ø */ font-size: 300px; color: var(--bright-yellow); line-height: 1; white-space: nowrap; }
+.s2 .big small { font-size: 120px; color: var(--ink-arena); }
+.s2 .who { font-size: 56px; font-family: var(--font-head); line-height: 1.3; }
+.chips { display: flex; gap: 24px; margin-top: 80px; flex-wrap: wrap; }
+.chip { font-size: 40px; padding: 18px 36px 22px; border-radius: var(--radius-pill); background: var(--surface-arena-alt);
+  border: 2px solid var(--border-arena); }
+.chip b { color: var(--bright-yellow); font-family: var(--font-head); font-weight: 600; margin-right: 12px; }
+
+/* แผ่น 3 */
+.s3 { justify-content: center; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; min-height: 520px; }
+.step { background: var(--surface-arena); border: 2px solid var(--border-arena); border-radius: var(--radius-lg);
+  padding: 40px 36px; display: flex; flex-direction: column; gap: 20px; }
+.step .n { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-head);
+  font-size: 40px; font-weight: 600; color: var(--ink-on-bright); }
+.step h3 { font-family: var(--font-head); font-size: 48px; font-weight: 600; }
+.step p { font-size: 36px; }
+.n.c1 { background: var(--bright-yellow); } .n.c2 { background: var(--bright-teal); }
+.n.c3 { background: var(--bright-lavender); } .n.c4 { background: var(--bright-green); }
+
+/* แผ่น 4 */
+.s4 { align-items: center; justify-content: center; background: var(--bg-dark-deep); }
+.s4 .big { font-size: 220px; }
+.s4 .big .dot { color: var(--bright-yellow); }
+.s4 .t { color: var(--ink-arena-muted); margin-top: 24px; }
+
+/* แผ่น 5 */
+.s5 .cols { display: grid; grid-template-columns: 1fr 860px; gap: 56px; flex: 1; align-items: start; }
+.box { background: var(--surface-arena); border: 2px solid var(--border-arena); border-radius: var(--radius-lg); padding: 24px 36px 28px; margin-bottom: 22px; }
+.box h3 { font-family: var(--font-head); font-size: 40px; font-weight: 600; margin-bottom: 6px; }
+.box.ai h3 { color: var(--state-info-on-arena); }
+.box.care h3 { color: var(--state-warn-on-arena); }
+.box.res h3 { color: var(--state-success-on-arena); }
+.box p { font-size: 36px; }
+.s5 .shot { width: 860px; }
+.s5 h2 { margin-bottom: 36px; }
+.num { font-family: var(--font-body); font-weight: 600; } /* เลข 0 ของ Mitr มีขีดทับ */
+.box.res p { line-height: 1.9; }
+.pending { display: inline-block; font-size: 32px; line-height: 1.3; padding: 2px 18px 6px; border: 3px dashed var(--bright-yellow);
+  border-radius: var(--radius-md); color: var(--bright-yellow); }
+
+/* แผ่น 6 */
+.s6 .cols { display: grid; grid-template-columns: 1fr 560px; gap: 80px; flex: 1; }
+.s6 ul { list-style: none; display: flex; flex-direction: column; gap: 28px; }
+.s6 li { padding-left: 64px; position: relative; }
+.s6 li::before { content: ""; position: absolute; left: 0; top: 18px; width: 30px; height: 30px; border-radius: 8px; background: var(--bright-green); }
+.ask { margin-top: auto; background: var(--surface-arena-alt); border-left: 10px solid var(--bright-yellow); border-radius: var(--radius-md);
+  padding: 28px 40px; font-size: 40px; }
+.qrcard { background: var(--white); border-radius: var(--radius-lg); padding: 28px; }
+.qrcard img { width: 100%; display: block; }
+.url { font-size: 36px; text-align: center; margin-top: 24px; font-weight: 600; color: var(--state-info-on-arena); }
+
+/* แถบล่าง */
+#bar { position: absolute; left: 120px; right: 120px; bottom: 40px; display: flex; gap: 12px; }
+#bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-arena-alt); }
+#bar i.on { background: var(--bright-yellow); }
+
+/* โมชันตอนเข้าแผ่น ≤ 0.8 วิ */
+.slide.on .in { animation: rise .6s ease-out both; }
+.slide.on .in.d1 { animation-delay: .1s; } .slide.on .in.d2 { animation-delay: .2s; }
+.slide.on .in.d3 { animation-delay: .3s; } .slide.on .in.d4 { animation-delay: .4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .slide.on .in { animation: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 · ชื่อ + ช่วยใครทำอะไร -->
+  <section class="slide s1">
+    <div class="left">
+      <div class="kicker in">RAISE-2 Demo Day</div>
+      <h1 class="in d1">war-point<span class="dot">.</span></h1>
+      <p class="one in d2">ช่วยครู ป.3 ให้ไม่ต้องหอบงานกลับบ้าน<br>และทำให้เด็ก <span class="hl">อยากทำงาน</span></p>
+    </div>
+    <img class="shot in d3" src="slides-assets/pet-dragon.jpg" alt="หน้าสัตว์เลี้ยงของนักเรียน มังกรร่างสุดท้ายบนฉากโคลอสเซียม">
+  </section>
+
+  <!-- 2 · ปัญหา + ตัวเลขใหญ่ -->
+  <section class="slide s2">
+    <div class="kicker in">ปัญหา</div>
+    <div class="row">
+      <div class="big in d1"><small>1 : </small><span class="count" data-to="30">30</span></div>
+      <div class="who in d2">ครู 1 คน<br>ดูแลเด็กทั้งห้อง</div>
+    </div>
+    <div class="chips">
+      <div class="chip in d2"><b>1</b>งานล้นจนหอบกลับบ้าน</div>
+      <div class="chip in d3"><b>2</b>เด็กไม่ทำงานในห้อง</div>
+      <div class="chip in d4"><b>3</b>ไม่มีหลักฐานคุยผู้ปกครอง</div>
+    </div>
+  </section>
+
+  <!-- 3 · Design Thinking -->
+  <section class="slide s3">
+    <h2 class="in">เริ่มจากคุยกับครูจริง</h2>
+    <div class="steps">
+      <div class="step in d1"><div class="n c1">1</div><h3>คุย</h3><p>ครู ป.3 หนึ่งคน (ภรรยา) + ตอนเด็กเราก็ไม่ทำงาน</p></div>
+      <div class="step in d2"><div class="n c2">2</div><h3>เข้าใจ</h3><p>เด็กไม่ได้ขี้เกียจ แต่ไม่มีเหตุผลให้ทำตอนนี้</p></div>
+      <div class="step in d3"><div class="n c3">3</div><h3>ลอง</h3><p>ต้นแบบ 3 แบบ ตัดการให้อาหาร ไม่ให้คนว่างได้เปรียบ</p></div>
+      <div class="step in d4"><div class="n c4">4</div><h3>สร้าง</h3><p>เว็บจริงบน Firebase ใช้ได้ทั้งครูและนักเรียน</p></div>
+    </div>
+  </section>
+
+  <!-- 4 · เปิดคลิป (พื้นเรียบ ทีมงานเปิดคลิปจากเครื่องกลาง) -->
+  <section class="slide s4">
+    <div class="big in">war-point<span class="dot">.</span></div>
+    <p class="t in d1">▶ คลิปการใช้งานจริง 2 นาที</p>
+  </section>
+
+  <!-- 5 · AI ทำอะไร / ระวังอะไร + ผลก่อน-หลัง -->
+  <section class="slide s5">
+    <h2 class="in">AI ร่าง · ครูตัดสิน</h2>
+    <div class="cols">
+      <div>
+        <div class="box ai in d1"><h3>AI ทำอะไร</h3><p>วางบทเรียน → AI ร่างข้อสอบ<br>→ ครูตรวจแก้ก่อนบันทึก</p></div>
+        <div class="box care in d2"><h3>ระวังอะไร</h3><p>ไม่ส่งชื่อเด็กให้ AI<br>บันทึกทุกครั้งที่เรียก · คีย์อยู่เครื่องครู</p></div>
+        <div class="box res in d3"><h3>ออกข้อสอบ <span class="num">10</span> ข้อ</h3>
+          <p>ทำมือ <span class="pending" data-fill="manualMin">รอจับเวลา</span><br>AI + ครู <span class="pending" data-fill="aiMin">รอจับเวลา</span></p></div>
+      </div>
+      <div class="in d2">
+        <img class="shot" src="slides-assets/ai-quiz.jpg" alt="หน้าสร้างชุดข้อสอบ AI ออกข้อสอบให้ 5 ข้อ ครูแก้ข้อ 1 ก่อนบันทึก">
+        <p class="cap">หน้าจอจริง: AI ร่าง 5 ข้อ · ครูเติมท้ายข้อ 1 เอง</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · การใช้ต่อ + ลิงก์ + QR -->
+  <section class="slide s6">
+    <h2 class="in">ใช้จริงเทอมหน้า</h2>
+    <div class="cols">
+      <div style="display:flex;flex-direction:column">
+        <ul>
+          <li class="in d1">ห้องของภรรยา ตั้งแต่สัปดาห์แรก</li>
+          <li class="in d2">วัดผลสัปดาห์ที่ 7 และ 14</li>
+          <li class="in d3">เป้า: เด็กครึ่งห้องทบทวนเองทุกสัปดาห์</li>
+        </ul>
+        <div class="ask in d4">ขอคำแนะนำ: ทำอย่างไรให้เด็กสนใจมากขึ้น</div>
+      </div>
+      <div class="in d2">
+        <div class="qrcard"><img src="slides-assets/qr-warpoint.svg" alt="QR ลิงก์เว็บ war-point"></div>
+        <div class="url">warpoint-191be.web.app</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="bar"></div>
+</div>
+
+<script>
+// ตัวเลขที่ยังรอวัดจริง — ใส่ค่าเมื่อจับเวลาแล้ว (null = แสดงป้าย "รอจับเวลา") ห้ามใส่ตัวเลขที่ไม่ได้วัด
+var DATA = { manualMin: null, aiMin: null };
+
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = [].slice.call(document.querySelectorAll(".slide"));
+  var bar = document.getElementById("bar");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur = 0;
+
+  [].forEach.call(document.querySelectorAll("[data-fill]"), function (el) {
+    var v = DATA[el.getAttribute("data-fill")];
+    if (v != null) { el.textContent = v + " นาที"; el.className = "hl"; }
+  });
+  slides.forEach(function () { bar.appendChild(document.createElement("i")); });
+
+  function fit() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = "scale(" + s + ") translate(-50%, -50%)";
+  }
+  function countUp(el) {
+    var to = +el.getAttribute("data-to");
+    if (reduce) { el.textContent = to; return; }
+    var t0 = performance.now();
+    (function tick(t) {
+      var p = Math.min(1, (t - t0) / 800);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
+    [].forEach.call(bar.children, function (b, k) { b.classList.toggle("on", k <= cur); });
+    [].forEach.call(slides[cur].querySelectorAll(".count"), countUp);
+    if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
+  }
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) !== -1) { e.preventDefault(); show(cur + 1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) !== -1) { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+  });
+  addEventListener("click", function (e) { show(e.clientX < innerWidth * 0.25 ? cur - 1 : cur + 1); });
+  addEventListener("resize", fit);
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
