@@ -1,6 +1,11 @@
 /* ─────────────────────────────────────────────────────────────
-   css/style.css — โซนเรียน (.zone-learn) ตาม DESIGN.md ข้อ 1.3 / 2.1 / 2.2 / 2.4
-   หน้าจอนี้เป็นหน้าครู/แบบทดสอบ จึงใช้โซนเรียน (สว่าง) เท่านั้น
+   css/style.css — ธีมเกม 2 โหมด: มืด / สว่าง — ผู้ใช้สลับเองได้ปุ่มเดียวบนแถบเมนู
+   (:root = ค่าโหมดมืด ใช้เมื่อเครื่องไม่ระบุโหมด · ครั้งแรกตามการตั้งค่าเครื่อง — แก้คำ 2026-12-06 รีวิว)
+   [แก้ 2026-12-06 ผู้ใช้เลือก] ครูกับนักเรียนหน้าตาเดียวกันทั้งเว็บ (เมนูยังแยกตามบทบาท) แทนระบบ 2 โซนเดิม
+   js/theme.js ใส่ data-theme="dark|light" ที่ <html> ก่อนหน้าโหลด (จำค่าที่เลือกไว้ / ไม่เคยเลือก = ตามเครื่อง)
+   มืด = พื้นดำ + การ์ดน้ำเงินเข้ม (ชุดสีอารีน่า) · สว่าง = พื้นครีม + การ์ดขาว (ชุดสีโซนเรียน)
+   ไทล์/ปุ่มสีสดเหมือนกันทั้ง 2 โหมด · ทุก rule อ้าง "ตัวแปรธีม" (--surface --ink --line ...) แทน token ตรง ๆ
+   ออกแบบจากจอมือถือขึ้นไป (DESIGN.md 4.6) — โครงหน้าเดียวกันทั้งมือถือและจอใหญ่ ต่างกันแค่ขนาด/จำนวนคอลัมน์
    ───────────────────────────────────────────────────────────── */
 
 :root {
@@ -21,6 +26,20 @@
   --ink-on-bright: #171B2A;
   --deep-teal:     #00707F;
   --deep-red:      #B3231C;
+  /* DESIGN.md 2.3 ตรงตัว — ใช้เป็นสีไทล์ (สีสด = พื้น) และเงาก้อนแบบปุ่มเกม (สีเข้ม) [เพิ่ม 2026-12-06] */
+  --bright-teal:     #00B3C8;
+  --bright-green:    #21C46A;
+  --bright-lavender: #C4A5FF;
+  --bright-pink:     #FF7BAC;
+  --deep-orange:     #C43D00;
+  --deep-amber:      #8A6300;
+  --deep-green:      #0F7A3D;
+  --deep-violet:     #5B21B6;
+
+  /* พื้นโหมดมืด [เพิ่ม 2026-12-06 ผู้ใช้เลือกพื้นดำ] วัดแล้ว: --ink-arena บน --bg-dark 16.85 · --ink-arena-muted 9.05
+     · สีสถานะ arena ทุกตัว ≥ 7.81 · บน --bg-dark-deep สูงกว่านี้ทุกคู่ */
+  --bg-dark:      #16171D;
+  --bg-dark-deep: #0A0B0E;
 
   --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai",
                "Leelawadee UI", Tahoma, "Helvetica Neue", sans-serif;
@@ -28,7 +47,7 @@
   --tap-min: 48px; /* DESIGN.md 2.7/3.1 — ทุกปุ่มสูงอย่างน้อย 48px */
 
   /* โซนอารีน่า (เข้ม) — คัดลอกจาก DESIGN.md ข้อ 2.1/2.2/2.3/2.4/2.8 ตรงตัว [เพิ่ม 2026-11-08]
-     ตอนนี้ใช้กับเวทีต่อสู้ (css/pet-animation.css) */
+     ใช้กับเวทีต่อสู้ (css/pet-animation.css) และเป็นสีของโหมดมืดทั้งเว็บด้วย (ตัวแปรธีมใน :root ด้านล่าง — แก้คำ 2026-12-06 รีวิว) */
   --bg-arena:          #141733;
   --surface-arena:     #1E2247;
   --surface-arena-alt: #2B3163;
@@ -45,49 +64,142 @@
   --species-wing: #FF6A13;
   --species-leg:  #00B3C8;
   --species-tail: #21C46A;
+
+  /* spacing / radius / ขนาดตัวอักษร / เงา — คัดลอกจาก DESIGN.md ข้อ 2.7 / 2.8 ตรงตัว [เพิ่ม 2026-12-06] */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
+  --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 8px;   --radius-md: 14px;
+  --radius-lg: 22px;  --radius-pill: 999px;
+  --text-xs: 13px; --text-sm: 15px; --text-md: 17px;
+  --text-lg: 21px; --text-xl: 27px; --text-2xl: 34px; --text-3xl: 44px;
+  --shadow-learn: 0 2px 8px rgba(23, 27, 42, .10);
+  --shadow-lift:  0 6px 18px rgba(23, 27, 42, .16);
+
+  /* ── ตัวแปรธีม · โหมดมืด (ค่าเริ่มต้น) ── */
+  --page-bg:       var(--bg-dark);
+  --page-bg-deep:  var(--bg-dark-deep);   /* แถบเมนู + ปลายไล่สีพื้น */
+  --surface:       var(--surface-arena);  /* การ์ด */
+  --surface-alt:   var(--surface-arena-alt);
+  --well:          var(--bg-arena);       /* ช่องลึกในการ์ด (ช่องผัง bracket ฯลฯ) */
+  --line:          var(--border-arena);
+  --ink:           var(--ink-arena);
+  --ink-muted:     var(--ink-arena-muted);
+  --ok:            var(--state-success-on-arena);
+  --warn:          var(--state-warn-on-arena);
+  --err:           var(--state-error-on-arena);
+  --info:          var(--state-info-on-arena);
+  --link:          var(--state-info-on-arena);
+  --danger:        var(--state-error-on-arena);
+  --primary-fill:  var(--bright-yellow);   /* DESIGN.md 3.1 ปุ่ม Arena */
+  --primary-shade: var(--deep-amber);      /* เงาก้อนใต้ปุ่ม (ปุ่มเกมกดยุบได้) */
+  --primary-glow:  var(--glow-arena);
+  --emphasis:      var(--bright-yellow);   /* กรอบเน้นไทล์งานหลัก (12.34:1 บนพื้นมืด) */
+  --card-shade:    var(--border-arena);    /* เงาก้อนใต้การ์ด */
+  --title-shadow:  0 3px 0 var(--bg-dark-deep);
+  color-scheme: dark;
+}
+
+/* ── โหมดสว่าง ── */
+[data-theme="light"] {
+  --page-bg:       var(--bg-learn);
+  --page-bg-deep:  var(--surface-learn);
+  --surface:       var(--surface-learn);
+  --surface-alt:   var(--surface-learn-alt);
+  --well:          var(--bg-learn);
+  --line:          var(--border-learn);
+  --ink:           var(--ink-learn);
+  --ink-muted:     var(--ink-learn-muted);
+  --ok:            var(--state-success-on-learn);
+  --warn:          var(--state-warn-on-learn);
+  --err:           var(--state-error-on-learn);
+  --info:          var(--state-info-on-learn);
+  --link:          var(--deep-teal);
+  --danger:        var(--deep-red);
+  --primary-fill:  var(--bright-orange);   /* DESIGN.md 3.1 Primary */
+  --primary-shade: var(--deep-orange);
+  /* [แก้ 2026-12-06 รีวิว] ห้ามใช้ none — อยู่ในรายการ box-shadow ของ .btn แล้วทำให้ทั้งค่าเป็นโมฆะ (ปุ่มโหมดสว่างหายเงา) */
+  --primary-glow:  0 0 0 transparent;
+  --emphasis:      var(--deep-orange);     /* เหลืองบนพื้นครีมแค่ 1.42:1 → ส้มเข้ม */
+  --card-shade:    var(--border-learn);
+  --title-shadow:  none;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: var(--font-base);
-  background: var(--bg-learn);
-  color: var(--ink-learn);
+  font-size: var(--text-md);  /* DESIGN.md 2.7: ฐาน 17px */
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--page-bg);
+  /* ลายจุดจาง ๆ ให้ฉากหลังมีมิติแบบเว็บเกม (จุดสีเดียวกับตัวอักษร 8% — ไม่กระทบ contrast) */
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--ink) 8%, transparent) 1.5px, transparent 2px),
+    linear-gradient(180deg, var(--page-bg) 0%, var(--page-bg-deep) 100%);
+  background-size: 26px 26px, 100% 100%;
+  background-attachment: fixed;
 }
 
 .container {
-  max-width: 900px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 24px 20px 60px;
+  padding: var(--space-5) var(--space-4) var(--space-7);
 }
 
 h1 {
-  font-size: 22px;
-  margin: 0 0 6px;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.3;
+  margin: 0 0 var(--space-2);
+  text-shadow: var(--title-shadow);  /* ตัวหนังสือหัวข้อนูนแบบชื่อเกม (โหมดมืด) */
 }
+h1 small { font-size: var(--text-md); font-weight: 400; color: var(--ink-muted); }
 
 .subtitle {
-  color: var(--ink-learn-muted);
-  margin: 0 0 20px;
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-5);
 }
+/* ลิงก์ในบรรทัดคำอธิบายใต้หัวข้อ (เช่น "ดูงานทั้งหมด →" ตอนกรองสถานะ — เพิ่ม 2026-12-06 รีวิว) */
+.subtitle a { color: var(--link); font-weight: 600; display: inline-flex; align-items: center; min-height: var(--tap-min); }
 
 .card {
-  background: var(--surface-learn);
-  border: 1px solid var(--border-learn);
-  border-radius: 10px;
-  padding: 20px;
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--space-4);
+  box-shadow: 0 6px 0 var(--card-shade);
+}
+.card + .card,
+.card + .alert,
+.alert + .card { margin-top: var(--space-4); }
+/* [แก้ 2026-12-06 รีวิว] การ์ดที่มี div ว่าง/ซ่อนคั่นกลาง (เช่น #กล่องแต้ม, #กล่องคำถาม) เคยชิดกัน 0px
+   และการ์ดใบล่างทับเงาก้อนของใบบน จนดูเป็นก้อนเดียว → เว้นใต้การ์ดทุกใบ (margin บน-ล่างยุบรวมกัน ไม่เว้นซ้อน) */
+.card { margin-bottom: var(--space-4); }
+.card .card:last-child { margin-bottom: 0; }
+
+@media (min-width: 768px) {
+  .container { padding: var(--space-6) var(--space-6) var(--space-7); }
+  h1 { font-size: var(--text-2xl); }
+  .card { padding: var(--space-5) var(--space-6); }
 }
 
 .top-links {
   display: flex;
-  gap: 16px;
-  margin-bottom: 18px;
-  font-size: 14px;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-md);
 }
 
 .top-links a {
-  color: var(--state-info-on-learn);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  color: var(--link);
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -98,83 +210,151 @@ h1 {
   align-items: center;
   justify-content: center;
   min-height: var(--tap-min);
-  background: var(--bright-orange);
+  background: var(--primary-fill);
   color: var(--ink-on-bright);
   border: none;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 15px;
+  border-radius: var(--radius-pill);
+  padding: 12px 24px;
+  font-size: var(--text-md);
+  font-weight: 800;
   font-family: inherit;
   cursor: pointer;
+  /* ปุ่มเกม: มีเงาก้อนด้านล่าง กดแล้วยุบลง */
+  box-shadow: 0 4px 0 var(--primary-shade), var(--primary-glow, 0 0 0 transparent);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--primary-shade); }
 
-.btn:disabled { opacity: 0.6; cursor: default; }
+/* [แก้ 2026-12-06 รีวิว] เดิมใช้ opacity 0.6 → ตัวอักษรเหลือ 3.08:1 (สว่าง) / 4.03:1 (มืด) · ใช้พื้นทึบสีรองแทน */
+.btn:disabled { background: var(--surface-alt); color: var(--ink-muted); cursor: default; box-shadow: none; }
+.btn-lg { min-height: 60px; padding: 14px 32px; font-size: var(--text-lg); }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 th, td {
   text-align: left;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border-learn);
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
 }
 
 th {
-  color: var(--ink-learn-muted);
-  font-weight: 500;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* มือถือ: ตารางกว้างเลื่อนในกล่องของตัวเอง ไม่ให้ทั้งหน้าเลื่อนซ้าย-ขวา (DESIGN.md 4.6) */
+/* [แก้ 2026-12-06 รีวิว] เอา white-space: nowrap ออก — เดิมดันคอลัมน์สถานะ/ปุ่มทำแบบทดสอบ/แก้ไขหลุดขอบการ์ด
+   ให้ข้อความในช่องขึ้นบรรทัดใหม่ตามปกติ เหลือการเลื่อนในกล่องไว้กันเฉพาะของที่ตัดคำไม่ได้จริง ๆ */
+@media (max-width: 640px) {
+  .card table, .accordion-body table { display: block; overflow-x: auto; }
 }
 
 .badge {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  background: var(--surface-learn-alt);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: var(--surface-alt);
+  white-space: nowrap;
 }
 
-.badge-submitted     { color: var(--state-info-on-learn); }
-.badge-pending_review{ color: var(--state-warn-on-learn); }
-.badge-graded         { color: var(--state-success-on-learn); }
+.badge-submitted    { color: var(--info); }
+.badge-pending_review{ color: var(--warn); }
+.badge-graded         { color: var(--ok); }
 
 @media (max-width: 560px) {
   .hide-mobile { display: none; }
 }
 
-/* ── navbar (auth-guard.js / nav.js) ── */
+/* ── navbar (nav.js / auth-guard.js) ──
+   [แก้ 2026-12-06] เมนูเดียวกันทั้งมือถือและจอใหญ่ ลำดับเดิม ปุ่มทรงแคปซูลเหมือนกัน
+   [แก้ 2026-12-06 รีวิว — เขียนตามที่วัดได้จริง]
+   มือถือ (< 600px โดยประมาณ): แถว 1 = แบรนด์ + ปุ่มธีม · แถว 2 = ชื่อผู้ใช้ + ออกจากระบบ · แถว 3 = เมนู (เลื่อนในแถบ)
+   600–1199px: แถว 1 = แบรนด์ + ปุ่มธีม + ชื่อผู้ใช้ · แถว 2 = เมนู
+   ≥ 1200px: ทุกอย่างอยู่แถวเดียว (เดิมตั้งที่ 960px แต่ 960–1199px เมนูไม่พอ ชื่อผู้ใช้ตกไปแถว 2 คนเดียว) */
 .navbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
-  padding: 14px 20px;
-  background: var(--surface-learn);
-  border-bottom: 1px solid var(--border-learn);
-  font-size: 14px;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4) 0;
+  background: var(--page-bg-deep);
+  border-bottom: 1px solid var(--line);
 }
 
 .navbar .brand,
 .navbar a,
 .navbar .nav-user { white-space: nowrap; }
 
-.navbar .brand { font-weight: 600; margin-right: 8px; }
-
-.navbar a {
-  color: var(--ink-learn-muted);
+.navbar .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--ink);
   text-decoration: none;
 }
 
-.navbar a.active { color: var(--ink-learn); font-weight: 600; }
-.navbar a:hover { text-decoration: underline; }
+.nav-links {
+  position: relative; /* ให้ offsetLeft ของลิงก์วัดจากแถบนี้ (js/nav.js เลื่อนเมนูที่เลือกมาไว้กลาง) */
+  order: 3;
+  flex: 1 0 100%;
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--space-2);
+}
+.nav-links::-webkit-scrollbar { display: none; }
+/* [เพิ่ม 2026-12-06 รีวิว] เมนูล้นแถบ (js/nav.js ใส่ class) → ขอบขวาจางลงเป็นสัญญาณว่าเลื่อนได้ · เลื่อนสุดแล้วไม่จาง */
+.nav-links.is-scrollable:not(.at-end) {
+  /* mask ใช้แค่ความทึบ สีอะไรก็ได้ที่ทึบ → ใช้ตัวแปรธีมแทนการเขียนค่าสีตรง */
+  -webkit-mask-image: linear-gradient(to right, var(--page-bg) 82%, transparent);
+  mask-image: linear-gradient(to right, var(--page-bg) 82%, transparent);
+}
+
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/* [แก้ 2026-12-06 รีวิว] ใช้สีหลักของธีม (มืด = เหลือง เหมือนเดิม · สว่าง = ส้ม แทนเหลืองบนขาว 1.45:1)
+   และกันสีตอนชี้เมาส์ทับ — เดิม :hover ชนะ ทำให้ตัวอักษรขาวบนเหลือง 1.37:1 ในโหมดมืด */
+.nav-links a.active { background: var(--primary-fill); color: var(--ink-on-bright); box-shadow: 0 3px 0 var(--primary-shade); }
+.nav-links a:not(.active):hover { color: var(--ink); }
 
 .navbar .nav-user {
+  order: 2;
   margin-left: auto;
-  color: var(--ink-learn-muted);
+  min-width: 0;
+  color: var(--ink-muted);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+/* [เพิ่ม 2026-12-06 รีวิว] ชื่อยาว/อีเมลยาวตัดเป็น … แทนการดันทั้งหน้าให้เลื่อนซ้าย-ขวา (DESIGN.md 4.6) */
+.navbar .nav-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.navbar .nav-user .btn-ghost { flex-shrink: 0; }
+
+@media (min-width: 1200px) {
+  .navbar { padding: var(--space-2) var(--space-6); }
+  /* padding บน-ล่างเผื่อเงาก้อนใต้ปุ่มเมนูที่เลือกอยู่ ไม่ให้โดนตัด (overflow-x: auto ตัดของที่ล้นแนวตั้งด้วย) */
+  .nav-links { order: 1; flex: 1 1 auto; min-width: 0; padding: var(--space-1) 0 var(--space-2); }
+  .nav-links a { font-size: var(--text-md); }
 }
 
 /* ── ปุ่มรอง / ปุ่มอันตราย / ปุ่มโปร่งใส (DESIGN.md 3.1) ── */
@@ -184,15 +364,17 @@ th {
   justify-content: center;
   min-height: var(--tap-min);
   background: transparent;
-  color: var(--ink-learn-muted);
+  color: var(--ink-muted);
   border: none;
-  border-radius: 8px;
-  padding: 6px 14px;
-  font-size: 14px;
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-size: var(--text-md);
+  font-weight: 600;
   font-family: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
-.btn-ghost:hover { text-decoration: underline; }
+.btn-ghost:hover { text-decoration: underline; color: var(--ink); }
 
 .btn-ok {
   display: inline-flex;
@@ -200,11 +382,12 @@ th {
   justify-content: center;
   min-height: var(--tap-min);
   background: transparent;
-  color: var(--state-success-on-learn);
-  border: 1px solid var(--state-success-on-learn);
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 15px;
+  color: var(--ok);
+  border: 1px solid var(--ok);
+  border-radius: var(--radius-pill);
+  padding: 12px 24px;
+  font-size: var(--text-md);
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
 }
@@ -215,89 +398,112 @@ th {
   justify-content: center;
   min-height: var(--tap-min);
   background: transparent;
-  color: var(--deep-red);
-  border: 1px solid var(--deep-red);
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-size: 15px;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-pill);
+  padding: 12px 24px;
+  font-size: var(--text-md);
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
 }
 
-.btn-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.btn-row { display: flex; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; align-items: center; }
 
 /* ── ฟอร์ม (login/register) ── */
 label {
   display: block;
-  margin: 14px 0 6px;
-  font-size: 14px;
-  color: var(--ink-learn-muted);
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
+/* [แก้ 2026-12-06 รีวิว] ช่องกรอกเดิมสีเดียวกับการ์ด ขอบ --line แค่ 1.70:1 (มืด) / 1.38:1 (สว่าง) ต่ำกว่า 3:1 ของ DESIGN.md 4.2
+   → พื้นบุ๋ม (--well) + ขอบ --ink-muted ให้เห็นว่าตรงไหนพิมพ์ได้ */
 input[type="email"],
 input[type="password"],
-input[type="text"] {
+input[type="text"],
+input[type="number"] {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border-learn);
-  border-radius: 8px;
-  font-size: 15px;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-family: inherit;
-  color: var(--ink-learn);
-  background: var(--surface-learn);
+  color: var(--ink);
+  background: var(--well);
 }
+/* [เพิ่ม 2026-12-06 รีวิว] ข้อความตัวอย่างในช่องกรอก — ค่าเริ่มของเบราว์เซอร์ (#757575) ได้แค่ 3.31:1 บนการ์ดโหมดมืด */
+input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 1; }
 
 .hint {
-  margin-top: 16px;
-  font-size: 14px;
-  color: var(--ink-learn-muted);
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
 }
 
-.hint a { color: var(--deep-teal); }
+/* [แก้ 2026-12-06 รีวิว] ลิงก์ในบรรทัดคำแนะนำ (เช่น "สมัครสมาชิก") เดิมสูงแค่ 20px → ให้พื้นที่แตะสูง 48px */
+.hint a { color: var(--link); display: inline-flex; align-items: center; min-height: var(--tap-min); }
 /* ลิงก์ในกล่องแจ้งเตือน (เช่น "ดูรายการชุดข้อสอบ →" หลังบันทึก — B2 2026-11-11) ใช้สีเดียวกับข้อความกล่อง ไม่ใช่น้ำเงินของเบราว์เซอร์ */
 .alert a { color: inherit; font-weight: 600; }
 
 .hidden { display: none !important; }
 
 .alert {
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  margin-bottom: 14px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  margin-bottom: var(--space-4);
 }
 
 .alert-error {
-  background: var(--surface-learn-alt);
-  color: var(--deep-red);
+  background: var(--surface-alt);
+  color: var(--danger);
 }
 
 .alert-warn {
-  background: var(--surface-learn-alt);
-  color: var(--state-warn-on-learn);
+  background: var(--surface-alt);
+  color: var(--warn);
 }
 
 .alert-ai {
-  background: var(--surface-learn-alt);
-  color: var(--state-info-on-learn);
+  background: var(--surface-alt);
+  color: var(--info);
 }
 
 textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border-learn);
-  border-radius: 8px;
-  font-size: 15px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-family: inherit;
-  color: var(--ink-learn);
-  background: var(--surface-learn);
+  color: var(--ink);
+  background: var(--well);
   resize: vertical;
 }
+textarea { border-color: var(--ink-muted); }
 
+/* [แก้ 2026-12-06 รีวิว] แถวตัวเลือก (คำตอบปรนัยของนักเรียน ช่องเลือกสายพันธุ์ ฯลฯ) เดิมสูง 25px → 48px ตาม DESIGN.md 4.3 */
 .choice-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  min-height: var(--tap-min);
+}
+/* วงกลมเลือกข้อถูกในหน้าสร้าง/แก้ชุดข้อสอบ — ห่อด้วย label ให้พื้นที่แตะ 48×48 (js/quiz-set-new.js, quiz-set-edit.js) */
+.choice-correct-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  margin: 0; /* ล้าง margin ของ label ทั่วไป (ด้านบน) */
+  cursor: pointer;
 }
 
 .choice-row input[type="text"] { flex: 1; }
@@ -311,48 +517,59 @@ textarea {
 
 .field-row {
   display: flex;
-  gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border-learn);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .field-row .k {
   min-width: 140px;
-  color: var(--ink-learn-muted);
+  color: var(--ink-muted);
+}
+/* มือถือ: ชื่อหัวข้อขึ้นบรรทัดบน ค่าอยู่บรรทัดล่าง */
+@media (max-width: 560px) {
+  .field-row { flex-direction: column; }
+  .field-row .k { min-width: 0; font-size: var(--text-sm); }
 }
 
 .comment {
   padding: 10px 0;
-  border-bottom: 1px solid var(--border-learn);
+  border-bottom: 1px solid var(--line);
 }
 
 .comment .meta {
-  font-size: 13px;
-  color: var(--ink-learn-muted);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
   margin-bottom: 4px;
 }
 
 tr.clickable-row { cursor: pointer; }
-tr.clickable-row:hover { background: var(--surface-learn-alt); }
+tr.clickable-row:hover { background: var(--surface-alt); }
 
 /* ── กลุ่ม/accordion แยกตามนักเรียน (quiz-attempts.html มุมมองครู) ── */
+/* [แก้ 2026-12-06] นักเรียน 1 คน = แถบใหญ่ 1 แถบ อ่านชื่อได้ชัดในคลิป/มือถือ */
 .accordion-group {
-  border: 1px solid var(--border-learn);
-  border-radius: 8px;
-  margin-bottom: 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-3);
   overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 0 var(--card-shade);
 }
 
 .accordion-group + .accordion-group { margin-top: 0; }
 
 .accordion-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  min-height: var(--tap-min);
-  background: var(--surface-learn-alt);
-  font-weight: 600;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  min-height: 68px;
+  background: var(--surface);
+  font-size: var(--text-lg);
+  font-weight: 700;
   cursor: pointer;
   list-style: none;
 }
@@ -361,45 +578,59 @@ tr.clickable-row:hover { background: var(--surface-learn-alt); }
 
 .accordion-header::after {
   content: "▾";
-  color: var(--ink-learn-muted);
+  font-size: var(--text-lg);
+  color: var(--ink-muted);
   transition: transform 0.15s ease;
 }
 
 .accordion-group[open] .accordion-header::after { transform: rotate(180deg); }
 
-.accordion-header span:first-child { flex: 1; }
+/* [แก้ 2026-12-06 รีวิว] min-width กันชื่อโดนป้าย "รอตรวจ N" บีบจนแตกเป็น 2 บรรทัดบนมือถือ (ล้นแล้วป้ายตกบรรทัดใหม่แทน) */
+.accordion-header span:first-child { flex: 1; min-width: 6em; }
+
+.accordion-group[open] .accordion-header { background: var(--surface-alt); }
 
 .accordion-header .count {
   font-weight: 400;
-  font-size: 13px;
-  color: var(--ink-learn-muted);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
 }
+.accordion-header .badge { font-size: var(--text-sm); }
 
-.accordion-body { padding: 0 16px; }
+.accordion-body { padding: 0 var(--space-4); }
 .accordion-body table { margin: 0; }
 .accordion-body tr:last-child td { border-bottom: none; }
 
+/* [เพิ่ม 2026-12-06 รีวิว] การ์ด/แถบนักเรียนที่ซ้อนอยู่ในการ์ด เดิมสีเดียวกับการ์ดแม่ (1.00:1) ไม่มีขอบ
+   แถบที่ปิดอยู่เลยเหลือแค่เส้นเงาด้านล่าง ดูไม่ออกว่าเป็นแถบกดได้ → พื้นสีรอง · แถบที่เปิดอยู่ใช้พื้นบุ๋ม */
+.card .card,
+.card .accordion-group,
+.card .accordion-header { background: var(--surface-alt); }
+.card .accordion-group[open] .accordion-header { background: var(--well); }
+.card .accordion-header .badge { background: var(--well); }
+.card .accordion-group[open] .accordion-header .badge { background: var(--surface-alt); }
+.card .accordion-body tr.clickable-row:hover { background: var(--well); }
+
 /* ── ทัวนาเมนต์แพ้คัดออก (tournament.html / tournament-match.html · สเปก 08) ──
    ใช้เฉพาะ token ที่ประกาศไว้ใน :root แล้ว (ห้าม hardcode สี)
-   หมายเหตุ: DESIGN.md ข้อ 1.3 กำหนดให้ผลการต่อสู้เป็นโซนอารีน่า แต่ token โซนอารีน่ายังไม่มีในไฟล์นี้
-   จึงใช้โซนเรียนไปก่อน รอยืนยันก่อนเพิ่ม token */
+   [แก้ 2026-12-06] สีตามธีมมืด/สว่างของทั้งเว็บ (ตัวแปรธีมด้านบน) */
 
-.section-title { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.section-title { margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 700; }
 
-.slot-form-row { padding: 12px 0; border-bottom: 1px solid var(--border-learn); }
+.slot-form-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .slot-form-row:last-child { border-bottom: none; }
 .slot-form-title { margin: 0 0 4px; font-weight: 600; }
 
 select {
   width: 100%;
   min-height: var(--tap-min);
-  padding: 10px 12px;
-  border: 1px solid var(--border-learn);
-  border-radius: 8px;
-  font-size: 15px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
   font-family: inherit;
-  color: var(--ink-learn);
-  background: var(--surface-learn);
+  color: var(--ink);
+  background: var(--surface);
 }
 
 /* ผัง bracket: รอบรองชนะเลิศ (คอลัมน์ซ้าย) → เส้นเชื่อม → รอบชิงชนะเลิศ (คอลัมน์ขวา) */
@@ -411,7 +642,7 @@ select {
   flex: 0 0 16px;
   width: 16px;
   margin: 24px 0;
-  border-right: 2px solid var(--border-learn);
+  border-right: 2px solid var(--line);
 }
 .bracket-connector::after {
   content: "";
@@ -419,7 +650,7 @@ select {
   top: 50%;
   left: 100%;
   width: 16px;
-  border-top: 2px solid var(--border-learn);
+  border-top: 2px solid var(--line);
 }
 .bracket-col-sf .bracket-match { position: relative; }
 .bracket-col-sf .bracket-match::after {
@@ -428,41 +659,41 @@ select {
   top: 50%;
   right: -16px;
   width: 16px;
-  border-top: 2px solid var(--border-learn);
+  border-top: 2px solid var(--line);
 }
 
 .bracket-match {
   padding: 14px;
-  border: 1px solid var(--border-learn);
-  border-radius: 10px;
-  background: var(--surface-learn);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
-.bracket-match-title { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink-learn-muted); }
+.bracket-match-title { margin: 0 0 8px; font-size: var(--text-sm); font-weight: 600; color: var(--ink-muted); }
 .bracket-slot {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border: 1px solid var(--border-learn);
-  border-radius: 8px;
-  background: var(--bg-learn);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--well);
 }
-.bracket-slot.is-winner { border: 2px solid var(--state-success-on-learn); background: var(--surface-learn-alt); }
-.bracket-slot.is-empty .slot-name { font-weight: 400; font-style: italic; color: var(--ink-learn-muted); }
+.bracket-slot.is-winner { border: 2px solid var(--ok); background: var(--surface-alt); }
+.bracket-slot.is-empty .slot-name { font-weight: 400; font-style: italic; color: var(--ink-muted); }
 .slot-name { font-weight: 600; word-break: break-word; }
-.slot-species { font-size: 13px; color: var(--ink-learn-muted); }
-.slot-result { font-size: 13px; font-weight: 600; color: var(--state-success-on-learn); }
-.vs-mark { margin: 6px 0; text-align: center; font-size: 13px; color: var(--ink-learn-muted); }
-.bracket-status { margin: 10px 0 0; font-size: 14px; }
+.slot-species { font-size: var(--text-xs); color: var(--ink-muted); }
+.slot-result { font-size: var(--text-xs); font-weight: 600; color: var(--ok); }
+.vs-mark { margin: 6px 0; text-align: center; font-size: var(--text-xs); color: var(--ink-muted); }
+.bracket-status { margin: 10px 0 0; font-size: var(--text-sm); }
 .bracket-match .btn-row { margin-top: 10px; }
 
 /* [เพิ่ม 2026-11-09] ผังกี่รอบก็ได้ — 1 คอลัมน์ต่อรอบ เลื่อนแนวนอนในกล่องถ้าแคบ (ใช้ token เดิมเท่านั้น) */
 .bracket-rounds { gap: 16px; overflow-x: auto; padding-bottom: 4px; }
 .bracket-rounds .bracket-col { min-width: 200px; justify-content: flex-start; gap: 12px; }
 .bracket-col-matches { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 16px; }
-.bracket-round-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink-learn-muted); text-align: center; }
-.bracket-champion { margin: 4px 0 0; font-size: 18px; font-weight: 700; }
-.bracket-match.is-bye { border-style: dashed; background: var(--bg-learn); }
+.bracket-round-title { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--ink-muted); text-align: center; }
+.bracket-champion { margin: 4px 0 0; font-size: var(--text-lg); font-weight: 700; }
+.bracket-match.is-bye { border-style: dashed; background: var(--well); }
 
 /* หน้ารายละเอียดแมตช์ */
 .versus { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
@@ -470,31 +701,45 @@ select {
   flex: 1 1 260px;
   min-width: 0;
   padding: 14px;
-  border: 1px solid var(--border-learn);
-  border-radius: 10px;
-  background: var(--surface-learn);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
 }
-.fighter.is-winner { border: 2px solid var(--state-success-on-learn); }
+.fighter.is-winner { border: 2px solid var(--ok); }
 .fighter .slot-result { display: block; margin-bottom: 4px; }
-.fighter-name { margin: 0; font-size: 17px; font-weight: 600; }
-.fighter-species { margin: 2px 0 8px; font-size: 14px; color: var(--ink-learn-muted); }
+.fighter-name { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.fighter-species { margin: 2px 0 8px; font-size: var(--text-sm); color: var(--ink-muted); }
 .note-tag {
   display: inline-block;
   margin: 0 0 8px;
   padding: 3px 10px;
-  border: 1px dashed var(--border-learn);
-  border-radius: 999px;
-  font-size: 12px;
-  color: var(--ink-learn-muted);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
 }
-.stat-caption { margin: 4px 0 6px; font-size: 13px; color: var(--ink-learn-muted); }
+.stat-caption { margin: 4px 0 6px; font-size: var(--text-xs); color: var(--ink-muted); }
 .stat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.stat-chip { padding: 3px 10px; border-radius: 999px; font-size: 13px; background: var(--surface-learn-alt); }
-.hp-track { height: 14px; border-radius: 999px; background: var(--surface-learn-alt); overflow: hidden; }
-.hp-fill { height: 100%; width: 100%; background: var(--state-success-on-learn); transition: width 0.3s ease; }
-.hp-fill.is-low { background: var(--state-warn-on-learn); }
-.hp-text { margin: 6px 0 0; font-size: 14px; }
-.vs-big { align-self: center; margin: 0; font-weight: 700; color: var(--ink-learn-muted); }
+.stat-chip { padding: 3px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); background: var(--surface-alt); }
+.hp-track { height: 14px; border-radius: var(--radius-pill); background: var(--surface-alt); overflow: hidden; }
+.hp-fill { height: 100%; width: 100%; background: var(--ok); transition: width 0.3s ease; }
+.hp-fill.is-low { background: var(--warn); }
+.hp-text { margin: 6px 0 0; font-size: var(--text-sm); }
+.vs-big { align-self: center; margin: 0; font-weight: 700; color: var(--ink-muted); }
+
+/* คะแนนตัวใหญ่บนหน้าผลงานที่ตรวจแล้ว (quiz-attempt-detail) */
+.score-hero {
+  margin: 0 0 14px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  text-align: center;
+}
+.score-hero-label { margin: 0; font-size: var(--text-sm); color: var(--ink-muted); }
+.score-hero-value { margin: 2px 0 0; line-height: 1.1; }
+.score-big { font-size: var(--text-3xl); font-weight: 700; color: var(--ink); }
+.score-full { font-size: var(--text-xl); font-weight: 600; color: var(--ink-muted); }
+a.btn { text-decoration: none; }
 
 /* ที่วางภาพเคลื่อนไหว (ตอนนี้เป็นข้อความแทน) */
 .stage {
@@ -506,19 +751,25 @@ select {
   margin-top: 12px;
   padding: 16px;
   text-align: center;
-  border: 1px dashed var(--border-learn);
-  border-radius: 10px;
-  background: var(--bg-learn);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: var(--well);
 }
-.stage-note { margin: 0; font-size: 13px; color: var(--ink-learn-muted); }
-.stage-headline { margin: 0; font-size: 17px; font-weight: 600; }
-.counter { margin: 10px 0 0; font-size: 14px; color: var(--ink-learn-muted); }
+.stage-note { margin: 0; font-size: var(--text-xs); color: var(--ink-muted); }
+.stage-headline { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.counter { margin: 10px 0 0; font-size: var(--text-sm); color: var(--ink-muted); }
 .playback { margin-top: 10px; }
 
+/* หน้ารีเพลย์กว้างกว่าหน้าอื่น — ฉากต่อสู้ใหญ่พอสำหรับฉายจอหน้าห้อง/อัดคลิป */
+.container-wide { max-width: 1200px; }
+.container-wide .stage-headline { font-size: var(--text-xl); }
+.event-log-card > summary { cursor: pointer; min-height: var(--tap-min); display: flex; align-items: center; margin: 0; }
+.event-log-card[open] > summary { margin-bottom: 10px; }
+
 .event-log { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
-.event-log li { padding: 8px 10px; border-bottom: 1px solid var(--border-learn); font-size: 14px; }
-.event-log li.is-current { background: var(--surface-learn-alt); font-weight: 600; }
-.event-round { display: block; font-size: 12px; font-weight: 400; color: var(--ink-learn-muted); }
+.event-log li { padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+.event-log li.is-current { background: var(--surface-alt); font-weight: 600; }
+.event-round { display: block; font-size: var(--text-xs); font-weight: 400; color: var(--ink-muted); }
 
 /* มือถือ: ผังซ้อนเป็นคอลัมน์เดียว ไม่มีเส้นเชื่อม */
 @media (max-width: 560px) {
@@ -532,20 +783,18 @@ select {
 
 /* ── หน้าสัตว์เลี้ยงของฉัน (pet.html · js/pet.js) ──
    ใช้เฉพาะ token ที่มีอยู่แล้วใน :root (ไม่เพิ่ม token ใหม่)
-   หมายเหตุ: DESIGN.md ข้อ 1.3 กำหนดให้หน้าสัตว์เลี้ยงเป็นโซนอารีน่า แต่ token โซนอารีน่ายังไม่มีในไฟล์นี้
-   จึงใช้โซนเรียนไปก่อน (เหมือน tournament.html) รอยืนยันก่อนเพิ่ม token */
-.pet-card .pet-species { margin: 0 0 4px; font-size: 14px; color: var(--ink-learn-muted); }
-.pet-card .pet-stage-name { margin: 0 0 10px; font-size: 17px; }
+   [แก้ 2026-12-06] สีตามธีมมืด/สว่างของทั้งเว็บ · ฉากโคลอสเซียมเป็นบล็อกเข้มเสมอ (DESIGN.md 3.4) */
+.pet-card .pet-species { margin: 0 0 4px; font-size: var(--text-sm); color: var(--ink-muted); }
+.pet-card .pet-stage-name { margin: 0 0 10px; font-size: var(--text-md); }
 .progress-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-.progress-label { font-size: 14px; color: var(--ink-learn-muted); white-space: nowrap; }
-.progress-track { flex: 1 1 180px; height: 14px; border-radius: 999px; background: var(--surface-learn-alt); overflow: hidden; }
-.progress-fill { height: 100%; background: var(--state-success-on-learn); border-radius: 999px; transition: width 0.3s ease; }
+.progress-label { font-size: var(--text-sm); color: var(--ink-muted); white-space: nowrap; }
+.progress-track { flex: 1 1 180px; height: 14px; border-radius: var(--radius-pill); background: var(--surface-alt); overflow: hidden; }
+.progress-fill { height: 100%; background: var(--ok); border-radius: var(--radius-pill); transition: width 0.3s ease; }
 .table-scroll { overflow-x: auto; max-width: 100%; }
 .table-scroll table { min-width: 320px; }
 
 /* ── หน้าหลักแยกบทบาท (home.html) · แบรนด์ในแถบเมนู · รายการลิงก์ (ใช้ซ้ำได้) ──
    ใช้เฉพาะ token ที่มีอยู่แล้วใน :root (ไม่เพิ่ม token ใหม่) */
-.navbar a.brand { color: var(--ink-learn); font-weight: 600; }
 .home-card { margin-bottom: 16px; }
 .link-list { list-style: none; margin: 0; padding: 0; }
 .link-list li {
@@ -555,28 +804,29 @@ select {
   justify-content: space-between;
   gap: 8px 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border-learn);
+  border-bottom: 1px solid var(--line);
 }
 .link-list li:last-child { border-bottom: none; }
-.link-list a { color: var(--deep-teal); }
-.sub-note { font-size: 13px; color: var(--ink-learn-muted); }
+/* [แก้ 2026-12-06 รีวิว] ลิงก์ทัวนาเมนต์ที่ผ่านมาเดิมสูง 27px → 48px (DESIGN.md 4.3) */
+.link-list a { color: var(--link); display: inline-flex; align-items: center; min-height: var(--tap-min); }
+.sub-note { font-size: var(--text-xs); color: var(--ink-muted); }
 
 /* ── กระดานเกียรติยศบนหน้าแรกทัวนาเมนต์ (สเปก 09-leaderboard) ──
    ใช้เฉพาะ token ที่มีอยู่แล้วใน :root (ไม่เพิ่ม token ใหม่) */
 .honor-board { margin-bottom: 16px; }
 .honor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .honor-col { min-width: 0; }
-.honor-title { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--ink-learn); }
+.honor-title { margin: 0 0 8px; font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
 .honor-list { list-style: none; margin: 0 0 8px; padding: 0; }
 .honor-row {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--border-learn);
+  border-bottom: 1px solid var(--line);
 }
 .honor-row:last-child { border-bottom: none; }
-.honor-row.is-me { background: var(--surface-learn-alt); border-radius: 8px; }
+.honor-row.is-me { background: var(--surface-alt); border-radius: var(--radius-sm); }
 .honor-rank {
   flex: 0 0 28px;
   height: 28px;
@@ -584,28 +834,149 @@ select {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--bright-orange);
+  background: var(--primary-fill);
   color: var(--ink-on-bright);
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .honor-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .honor-score { font-weight: 600; white-space: nowrap; }
 .honor-weeks { list-style: none; margin: 0; padding: 0; }
-.honor-week { padding: 8px 0; border-bottom: 1px solid var(--border-learn); }
+.honor-week { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .honor-week:last-child { border-bottom: none; }
-.honor-week-label { margin: 0 0 4px; font-size: 13px; color: var(--ink-learn-muted); }
+.honor-week-label { margin: 0 0 4px; font-size: var(--text-xs); color: var(--ink-muted); }
 .honor-champ { margin: 0 0 2px; }
-.honor-champ a { color: var(--deep-teal); font-weight: 600; }
+.honor-champ a { color: var(--link); font-weight: 600; }
 .honor-tag {
   display: inline-block;
   margin-left: 6px;
   padding: 1px 8px;
-  border: 1px solid var(--state-info-on-learn);
-  border-radius: 999px;
-  color: var(--state-info-on-learn);
-  font-size: 12px;
+  border: 1px solid var(--info);
+  border-radius: var(--radius-pill);
+  color: var(--info);
+  font-size: var(--text-xs);
 }
 @media (max-width: 560px) {
   .honor-grid { grid-template-columns: 1fr; }
+}
+
+/* ── [เพิ่ม 2026-12-06] ไทล์งานหลักบนหน้าแรก (js/home.js) ──
+   ไทล์ทั้งก้อนเป็นลิงก์ · มือถือ 2 คอลัมน์ · จอใหญ่ (≥ 960px) 4 คอลัมน์ · ลำดับ/หน้าตาเหมือนกันทุกจอ */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.tile {
+  --tile-fill: var(--bright-orange);
+  --tile-shade: var(--deep-orange);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 150px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--tile-fill);
+  box-shadow: 0 6px 0 var(--tile-shade);
+  color: var(--ink-on-bright);
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+/* สีไทล์ไล่ตามลำดับ — สีสดเป็นพื้น อักษรเข้มทับ (DESIGN.md 2.3) */
+.tile:nth-child(4n+2) { --tile-fill: var(--bright-teal);     --tile-shade: var(--deep-teal); }
+.tile:nth-child(4n+3) { --tile-fill: var(--bright-green);    --tile-shade: var(--deep-green); }
+.tile:nth-child(4n+4) { --tile-fill: var(--bright-lavender); --tile-shade: var(--deep-violet); }
+.tile:hover, .tile:focus-visible { transform: translateY(-3px); box-shadow: 0 9px 0 var(--tile-shade); }
+.tile:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--tile-shade); }
+/* ไทล์งานหลักของบทบาท: กรอบเน้นรอบนอก (มืด = เหลือง · สว่าง = ส้มเข้ม เพราะเหลืองบนพื้นครีมแค่ 1.42:1 — แก้ 2026-12-06 รีวิว) */
+.tile.is-primary { outline: 4px solid var(--emphasis); outline-offset: 3px; }
+/* โฟกัสจากคีย์บอร์ดต้องต่างจากกรอบเน้นด้านบน (เดิมไทล์หลักโฟกัสแล้วหน้าตาเหมือนเดิม) — ต้องอยู่หลัง .is-primary */
+.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tile-icon { font-size: var(--text-2xl); line-height: 1.2; }
+.tile-title { font-size: var(--text-lg); font-weight: 800; line-height: 1.3; }
+.tile-desc { font-size: var(--text-sm); color: var(--ink-on-bright); }
+.tile-status {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-learn);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-learn);
+  /* [แก้ 2026-12-06 รีวิว] จอแคบ (ไทล์กว้าง ~163px) เดิมตัดคำกลางพยางค์เป็นก้อน 2 บรรทัด → บรรทัดเดียว ยาวเกินแสดง … */
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 960px) {
+  .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .tile { min-height: 200px; padding: var(--space-5); }
+  .tile-icon { font-size: var(--text-3xl); }
+  .tile-title { font-size: var(--text-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .btn { transition: none; }
+  .tile:hover, .tile:focus-visible, .tile:active, .btn:active { transform: none; }
+}
+
+/* ── [เพิ่ม 2026-12-06] การ์ดสัตว์เลี้ยงแบบพระเอก (js/pet.js) ──
+   มือถือ: ภาพบน ข้อมูลล่าง · จอใหญ่: ภาพซ้าย (กว้างกว่า) ข้อมูลขวา */
+.pet-hero { display: grid; gap: var(--space-4); }
+.pet-hero-media { min-width: 0; }
+.pet-hero-media .pet-showcase { margin: 0; min-height: 280px; }
+.pet-hero-info { min-width: 0; }
+/* โหลดภาพไม่ได้/ยังไม่มีภาพ (สเปก 02 ซ.17) → ไม่เหลือช่องว่างใหญ่ ข้อมูลเต็มความกว้าง */
+.pet-hero:has(#กล่องภาพสัตว์เลี้ยง:empty) { grid-template-columns: 1fr; }
+.pet-hero-media:has(#กล่องภาพสัตว์เลี้ยง:empty) { display: none; }
+.pet-hero .pet-species { font-size: var(--text-md); }
+.pet-hero .pet-stage-name { font-size: var(--text-xl); }
+.pet-points { margin: 0 0 var(--space-3); font-size: var(--text-md); }
+.pet-points strong { font-size: var(--text-xl); }
+@media (min-width: 960px) {
+  .pet-hero { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-6); align-items: start; }
+  .pet-hero-media .pet-showcase { min-height: 420px; }
+}
+
+/* ── [เพิ่ม 2026-12-06] หน้าเข้าสู่ระบบ ── */
+.login-wrap { max-width: 460px; }
+.login-hero { text-align: center; margin: var(--space-6) 0 var(--space-5); }
+.login-hero .brand-mark { font-size: var(--text-3xl); line-height: 1; margin: 0; }
+.login-hero h1 { margin: var(--space-2) 0 var(--space-1); font-size: var(--text-2xl); }
+.login-hero .subtitle { margin: 0; }
+.login-wrap .btn { width: 100%; }
+
+/* ช่องเลือก (checkbox / radio) ใหญ่พอแตะบนมือถือ */
+/* [แก้ 2026-12-06 รีวิว] accent ใช้ --emphasis: ส้มสดบนขาวแค่ 2.87:1 ในโหมดสว่าง → ส้มเข้ม (มืดยังเป็นเหลืองเหมือนเดิม) */
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; accent-color: var(--emphasis); }
+
+/* ── [เพิ่ม 2026-12-06] ปุ่มสลับโหมดมืด/สว่าง (js/theme.js) ── */
+.theme-toggle {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.navbar .theme-toggle { margin-left: auto; }
+.navbar .theme-toggle + .nav-user { margin-left: 0; }
+.theme-toggle-corner { position: absolute; top: var(--space-3); right: var(--space-3); }
+/* [แก้ 2026-12-06 รีวิว] โหมดสว่าง: ปุ่มขาวบนแถบเมนูขาว ขอบ 1.38:1 มองแทบไม่เห็น → พื้นสีรอง + ขอบเข้ม */
+[data-theme="light"] .theme-toggle { background: var(--surface-alt); border-color: var(--ink-muted); }
+
+/* ── [เพิ่ม 2026-12-06 รีวิว] Windows High Contrast (forced-colors) ──
+   โหมดนี้ลบ box-shadow และสีพื้นทิ้ง → การ์ด/ไทล์/ปุ่มที่ใช้เงาก้อนแทนขอบจะไม่มีขอบเลย และเมนูที่เลือกอยู่ดูเหมือนเมนูอื่น
+   CanvasText / ButtonText เป็นสีระบบที่โหมดนี้กำหนด ไม่ใช่สีของเว็บ */
+@media (forced-colors: active) {
+  .card, .tile, .accordion-group, .theme-toggle { border: 1px solid CanvasText; }
+  .btn { border: 1px solid ButtonText; }
+  .nav-links a.active { text-decoration: underline; outline: 2px solid CanvasText; outline-offset: -2px; }
 }

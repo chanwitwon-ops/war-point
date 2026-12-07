@@ -12,7 +12,7 @@
 <body>
   <!-- เครื่องมือทดสอบ: รัน js/tournament-match.js ของจริงบน mock Firestore (ไม่ต้องล็อกอิน)
        เปิดด้วย ?tournamentId=auto_1&match=r1m1 (r1m1/r1m2 = รอบรอง, r2m1 = รอบชิง) — ทัวนาเมนต์ใน mock จะได้ id auto_1 เสมอ -->
-  <div class="container">
+  <div class="container container-wide">
     <div class="top-links"><a id="ลิงก์กลับผัง" href="#">← (harness)</a></div>
     <h1 id="หัวข้อแมตช์">รายละเอียดแมตช์</h1>
     <p class="subtitle" id="คำอธิบายแมตช์"></p>
@@ -24,7 +24,7 @@
         <p class="stage-headline" id="ข้อความใต้ภาพ"></p>
         <p class="counter" id="ตัวนับเหตุการณ์"></p>
         <div class="btn-row playback">
-          <button type="button" class="btn-ok" id="ปุ่มเล่น">▶ เล่น</button>
+          <button type="button" class="btn btn-lg" id="ปุ่มเล่น">▶ เล่น</button>
           <button type="button" class="btn-ghost" id="ปุ่มก้าวถัดไป">ก้าวถัดไป</button>
           <button type="button" class="btn-ghost" id="ปุ่มกลับไปต้น">กลับไปต้น</button>
           <button type="button" class="btn-ghost" id="ปุ่มความเร็ว" aria-pressed="false">⏩ เร็ว ×2</button>
@@ -32,7 +32,7 @@
       </div>
       <div class="card"><div id="กล่องฝ่าย" class="versus"></div></div>
       <div class="card"><div id="กล่องผลสรุป"></div></div>
-      <div class="card"><ol class="event-log" id="บันทึกเหตุการณ์"></ol></div>
+      <details class="card event-log-card"><summary class="section-title">บันทึกเหตุการณ์ทั้งหมด (กดเพื่อเปิดดู)</summary><ol class="event-log" id="บันทึกเหตุการณ์"></ol></details>
     </div>
   </div>
 
@@ -44,6 +44,12 @@
     // ให้ tournament-match.js รอ auth-ready จนกว่า mock จะสร้างข้อมูลเสร็จ
     window.__ผู้ใช้ทดสอบ = window.CURRENT_USER;
     delete window.CURRENT_USER;
+  </script>
+  <script>
+    // [เพิ่ม 2026-12-06 สเปก 02 ซ.18 ข้อ 6] window.__ดีใจ เก็บทุกครั้งที่หน้าเรียก เวที.ดีใจ (ท่าชนะตอนรีเพลย์จบ)
+    // [แก้ 2026-12-07] มังกรมีคลิปดีใจจริงแล้ว (config ของจริง) — ?nohappy=1 จำลองสายที่ไม่มีคลิปดีใจ
+    window.__ดีใจ = [];
+    if (new URLSearchParams(location.search).get("nohappy")) window.PET_SHOWCASE_CLIPS_OVERRIDE = { dragon: [] };
   </script>
   <script src="js/tournament-data.js"></script>
   <script src="js/pet-animation.js"></script>
@@ -57,6 +63,12 @@
         var เวที = เดิม.apply(this, arguments);
         if (!เวที) return เวที;
         var ยิงเดิม = เวที.ยิง;
+        var ดีใจเดิม = เวที.ดีใจ;
+        if (ดีใจเดิม) เวที.ดีใจ = function (ฝั่ง) {
+          var บันทึก = { ฝั่ง: ฝั่ง, t: Math.round(performance.now()), เล่น: null };
+          window.__ดีใจ.push(บันทึก);
+          return ดีใจเดิม.apply(this, arguments).then(function (ได้) { บันทึก.เล่น = ได้; return ได้; });
+        };
         เวที.ยิง = async function () {
           วิ่งอยู่++;
           window.__ยิงซ้อนสูงสุด = Math.max(window.__ยิงซ้อนสูงสุด, วิ่งอยู่);

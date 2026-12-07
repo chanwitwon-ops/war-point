@@ -20,6 +20,7 @@
       "SCOPE.md",
       "DESIGN.md",
       "docs/**",
+      "demo-day/**",
       "experiments/**",
       "functions/**",
       "local-ai-proxy/**",

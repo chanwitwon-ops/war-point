@@ -42,6 +42,26 @@
   pointer-events: none;
 }
 
+/* ── [เพิ่ม 2026-12-07] ฉากหลังภาพนิ่ง (assets/arena/colosseum-night.webp — ใบสั่งงานเจนรอบ 2 ข้อ 7) ──
+   js/pet-animation.js ใส่ class has-plate + background-image เมื่อโหลดภาพได้เท่านั้น (ไม่ได้ = ฉาก SVG ด้านล่างเหมือนเดิม)
+   ภาพมีพื้นทรายราว 1/4 ล่างอยู่แล้ว → ชิดล่างเสมอให้เท้าตัวละครอยู่บนทราย · ซ่อนฉาก SVG · พื้นสนามจาก ::before
+   เหลือแค่วงแสงใต้ตัวละคร (พื้นทึบเดิมจะทับทรายในภาพ) */
+.battle-arena.has-plate {
+  background-color: var(--bg-arena);
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+.battle-arena.has-plate .battle-backdrop { display: none; }
+.battle-arena.has-plate::before {
+  background:
+    radial-gradient(ellipse 22% 60% at 25% 55%, color-mix(in srgb, var(--bright-yellow) 22%, transparent), transparent 70%),
+    radial-gradient(ellipse 22% 60% at 75% 55%, color-mix(in srgb, var(--bright-yellow) 22%, transparent), transparent 70%);
+}
+.pet-showcase.has-plate::before {
+  background: radial-gradient(ellipse 30% 60% at 50% 55%, color-mix(in srgb, var(--bright-yellow) 22%, transparent), transparent 70%);
+}
+
 /* ── ฉากหลังโคลอสเซียม (SVG) ── */
 .battle-backdrop {
   position: absolute;
@@ -143,7 +163,50 @@
   pointer-events: none;
 }
 
+/* ── ชื่อ + แถบเลือดซ้อนบนฉาก (js/tournament-match.js วาดแถบเลือดบนฉาก) ──
+   ป้ายพื้นทึบ --bg-arena ใต้ตัวอักษร เหตุผลเดียวกับ .battle-float (ฉากมีแสงคบเพลิง/ธงสีสด) */
+.arena-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+.arena-hud-side {
+  flex: 0 1 340px;
+  min-width: 0;
+  padding: 8px 14px 10px;
+  border: 1px solid var(--border-arena);
+  border-radius: 10px;
+  background: var(--bg-arena);
+  color: var(--ink-arena);
+}
+.arena-hud-A { text-align: left; }
+.arena-hud-B { text-align: right; }
+.arena-hud-name { margin: 0 0 6px; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.arena-hud-track { height: 14px; border-radius: 999px; background: var(--surface-arena-alt); overflow: hidden; }
+.arena-hud-B .arena-hud-track { transform: scaleX(-1); }
+.arena-hud-fill { height: 100%; width: 100%; background: var(--state-success-on-arena); transition: width 0.3s ease; }
+.arena-hud-fill.is-low { background: var(--state-warn-on-arena); }
+.arena-hud-text { margin: 4px 0 0; font-size: 14px; color: var(--ink-arena-muted); }
+
+/* หน้ารีเพลย์แบบกว้าง: เวทีสูงขึ้น ตัวละครใหญ่ขึ้น เว้นที่ด้านบนให้แถบเลือด */
+.container-wide .battle-arena { min-height: 400px; padding-top: 96px; }
+.container-wide .battle-side { max-width: 440px; }
+
+@media (max-width: 560px) {
+  .arena-hud { top: 8px; left: 8px; right: 8px; gap: 8px; }
+  .arena-hud-side { padding: 6px 8px; }
+  .arena-hud-name { font-size: 14px; }
+  .container-wide .battle-arena { min-height: 260px; padding-top: 84px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .arena-hud-fill { transition: none; }
   .battle-float.is-showing { animation: none; opacity: 1; }
   .battle-side.is-blocking { animation: none; }
   /* กองเชียร์ ธง และเปลวไฟหยุดนิ่ง สำหรับผู้ที่ตั้งค่าลดการเคลื่อนไหว */
@@ -179,4 +242,69 @@
   color: var(--ink-arena);
   font-size: 14px;
   white-space: nowrap;
+}
+
+/* ── [เพิ่ม 2026-12-06 สเปก 02 ซ.18] ร่างสุดท้ายเดินเล่น + แตะเล่นได้ ──
+   เว้นที่ด้านบนให้ลูกโป่งคำพูดลอยเหนือหัวได้โดยไม่ทับตัว (เวทีที่สูงพอแล้ว เช่นใน .pet-hero-media ไม่เปลี่ยน) */
+.pet-showcase.is-interactive { padding-top: 64px; }
+
+/* ตัวสัตว์เลี้ยงเป็นปุ่มจริง (Enter/Space = แตะ) — ล้างหน้าตาปุ่มออกให้เห็นแค่ตัวละคร
+   JS เลื่อนตำแหน่งด้วย transform (ไม่ใช้ transition: ขยับทุกเฟรมเองแล้ว) · พื้นที่แตะเท่ากรอบตัวละคร ใหญ่กว่า 48px เสมอ */
+.pet-tap {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* วงโฟกัสสีตัวอักษรอารีน่า (16.49:1 กับ --bg-arena ทั้ง 2 โหมดธีม) — [แก้ 2026-12-07] ฉากภาพนิ่งมีพื้นทรายสีอ่อน
+   วงสว่างอย่างเดียวจะจมหายตรงขอบล่าง จึงมีแถบ --bg-arena ขนาบในและนอกวง (box-shadow อยู่ใต้ outline) เห็นได้บนทุกพื้น */
+.pet-tap:focus-visible {
+  outline: 3px solid var(--ink-arena);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--bg-arena);
+}
+
+/* ลูกโป่งคำพูด: พื้นสว่าง --ink-arena ตัวอักษร --bg-arena (คู่เดียวกับป้ายบนเวทีแต่กลับสี ได้ 16.49:1)
+   JS วางตำแหน่ง left/top เหนือหัวและตั้ง --tail-x ให้หางชี้ลงไปที่หัว */
+.pet-bubble {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 4;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--ink-arena);
+  color: var(--bg-arena);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.pet-bubble.is-showing { opacity: 1; transform: none; }
+.pet-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--tail-x, 50%);
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: var(--ink-arena);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-bubble { transition: none; transform: none; }
 }

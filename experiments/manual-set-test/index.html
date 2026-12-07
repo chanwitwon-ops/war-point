@@ -6,8 +6,9 @@
   <title>ทดสอบ: ครูสร้างชุดตรวจมือ</title>
   <link rel="stylesheet" href="../../css/style.css">
   <style>
-    .ok { color: var(--state-success-on-learn, inherit); }
-    .ng { color: var(--state-danger-on-learn, inherit); font-weight: 700; }
+    /* [แก้ 2026-12-06 รีวิว] ใช้ตัวแปรธีม — หน้านี้ไม่โหลด theme.js จึงได้พื้นโหมดมืด สีเขียวของโหมดสว่างเหลือ 3.30:1 */
+    .ok { color: var(--ok, inherit); }
+    .ng { color: var(--err, inherit); font-weight: 700; }
     iframe { width: 100%; height: 420px; border: 1px solid var(--border-learn); }
   </style>
 </head>

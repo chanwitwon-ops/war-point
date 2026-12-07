@@ -6,7 +6,7 @@
 
 repository นี้มี `docs/` (requirement, feature list, user journey, prototype, เอกสารทดสอบ), `DESIGN.md`, ชุด agent/skill ใน `.claude/` **และตั้งแต่การบ้าน Module 2 (Firestore + Authentication) มีซอร์สโค้ดจริงส่วนหนึ่งแล้ว** — เฉพาะขอบเขตที่ระบุใน [SCOPE.md](../SCOPE.md) (quizAttempts + students + quizSets + reviews) ยังไม่ใช่ทั้งระบบตาม feature-list.md/database-schema.md ฉบับเต็ม
 
-**ไฟล์ที่มีจริงตอนนี้:** `index.html` (redirect ไป `quiz-attempts.html`), `login.html`, `register.html`, `quiz-attempts.html`, `seed.html`, `js/*.js` (รวม `auth-guard.js`, `login.js`, `register.js`, `nav.js`, `firebase.js`), `css/style.css`, `static-server.ps1`, `firebase.json`, `firestore.rules`, `.firebaserc` — ยังไม่มี build system/npm/bundler ใดๆ เป็น static HTML/JS ธรรมดา + Firebase Web SDK โหลดจาก CDN แบบ ES module ดูสิทธิ์ตามบทบาทที่ [ACL.md](../ACL.md)
+**ไฟล์ที่มีจริงตอนนี้:** `index.html` (redirect ไป `home.html`), `login.html`, `register.html`, `quiz-attempts.html`, `seed.html`, `js/*.js` (รวม `auth-guard.js`, `login.js`, `register.js`, `nav.js`, `firebase.js`), `css/style.css`, `static-server.ps1`, `firebase.json`, `firestore.rules`, `.firebaserc` — ยังไม่มี build system/npm/bundler ใดๆ เป็น static HTML/JS ธรรมดา + Firebase Web SDK โหลดจาก CDN แบบ ES module ดูสิทธิ์ตามบทบาทที่ [ACL.md](../ACL.md)
 
 **วิธีรัน:** ต้องมีไฟล์ `js/firebase-config.js` ก่อน (คัดลอกจาก `js/firebase-config.example.js` แล้วใส่ค่าจริงจาก Firebase Console — ไฟล์นี้ถูก gitignore ไว้ ไม่อยู่ใน repo) จากนั้นเปิด PowerShell ที่โฟลเดอร์นี้แล้วรัน `powershell -File static-server.ps1` (เปิดที่ port 3000) แล้วเข้า `http://localhost:3000/seed.html` เพื่อใส่ข้อมูลตัวอย่างก่อน จากนั้นเข้า `http://localhost:3000/register.html` เพื่อสมัครบัญชีทดสอบ (ทุกหน้ายกเว้น login/register/seed ต้องล็อกอินก่อนถึงจะเข้าได้ ดู `js/auth-guard.js`) — **ต้องเปิดผ่าน http:// เท่านั้น เปิดไฟล์ตรงๆ (`file://`) จะพังเพราะ ES module ของ Firebase ต้องการ origin ที่ไม่ใช่ file**
 
@@ -21,7 +21,7 @@ repository นี้มี `docs/` (requirement, feature list, user journey, pro
 - **วิธีรัน (ทำทุกครั้งที่จะกดปุ่ม AI):**
   1. ตั้งคีย์ครั้งแรก: คัดลอก `local-ai-proxy/key.local.example.js` เป็น `key.local.js` แล้วใส่คีย์จริง (หรือจะตั้งผ่าน environment variable `OPENROUTER_API_KEY` ก็ได้ ไม่ต้องสร้างไฟล์)
   2. รัน `node local-ai-proxy/server.js` ทิ้งไว้ในเทอร์มินัลแยก (เห็นข้อความ "พร้อมใช้งานที่ http://localhost:8787/callAI" แปลว่าพร้อมแล้ว)
-  3. เปิดเว็บ war-point ตามปกติ (ทั้ง dev ในเครื่องหรือเว็บจริงที่ deploy แล้ว) แล้วกดปุ่ม AI ได้เลย — เบราว์เซอร์อนุญาตหน้า https:// เรียก http://localhost ได้ เป็นข้อยกเว้นมาตรฐานสำหรับเครื่องมือ dev
+  3. เปิดเว็บ war-point ตามปกติ (ทั้ง dev ในเครื่องหรือเว็บจริงที่ deploy แล้ว) แล้วกดปุ่ม AI ได้เลย — **[แก้ 2026-12-06] Chrome/Edge รุ่นใหม่ (Local Network Access) จะขึ้นป้ายขออนุญาตก่อนให้หน้า https:// เรียก http://localhost ครั้งแรก ต้องกดอนุญาต** (ไม่อนุญาต = "Failed to fetch") · เบราว์เซอร์อัตโนมัติ (Playwright) ไม่มีป้ายให้กด ต้องให้สิทธิ์ล่วงหน้าด้วย `context.grantPermissions(["local-network-access"], { origin })` แบบที่ `demo-day/record_demo.js` ทำ
 - bind เฉพาะ `127.0.0.1` เท่านั้น — เครื่องอื่นในวง WiFi เดียวกันเรียกเข้ามาไม่ได้ ต้องเป็นเบราว์เซอร์บนเครื่องเดียวกับที่รัน server.js
 - `js/ai-config.js` (gitignored) เหลือไว้แค่เลือก `model` เท่านั้น ไม่มี `apiKey` อีกต่อไป — ดู `js/ai-config.example.js`
 
@@ -109,6 +109,7 @@ prototype ที่สร้างแล้วเปิดดูได้โด�
 
 - งาน UI/prototype ทุกชิ้น **ต้องอ่าน `DESIGN.md` ก่อนเขียนโค้ด** และคัดลอกค่า token มาประกาศเป็น CSS custom properties ที่ `:root` แล้วอ้างผ่าน `var(--token)` เท่านั้น — **ห้าม hardcode ค่า hex ใน rule ของ component และห้ามเดาสี/สไตล์เอง**
 - prototype ต้องเป็น **single file, self-contained** เปิดแบบ offline ได้ — ห้ามอ้างอิง CDN, ฟอนต์ภายนอก หรือไฟล์รูปภายนอก (ใช้ inline SVG หรือ CSS shape แทน)
+- **[2026-12-06] แอปจริงมีธีม 2 โหมด (มืด/สว่าง) ตาม DESIGN.md ข้อ 1.3.1** — `js/theme.js` โหลดใน `<head>` ทุกหน้า ใส่ `data-theme` ก่อนหน้าวาด (ครั้งแรกตามการตั้งค่าเครื่อง · จำค่าใน localStorage · ซิงก์ข้ามแท็บ) · ใน `css/style.css` ค่าโหมดมืดอยู่ที่ `:root` และ `[data-theme="light"]` ทับเป็นโหมดสว่าง — สี component ต้องอ้างตัวแปรธีม (`--surface`, `--ink`, `--line` ฯลฯ) ไม่ใช่สีดิบ และ**ทุกการแก้ UI ต้องวัด contrast ทั้ง 2 โหมด**
 
 ## Agent และ Skill ของโปรเจกต์
 
@@ -146,7 +147,7 @@ prototype ที่สร้างแล้วเปิดดูได้โด�
 |---|---|
 | Mermaid diagram | เรียก `mermaid.parse()` / `render()` จริง ไม่ใช่ตรวจ syntax ด้วยตา |
 | prototype self-contained | ดูรายการ network request จริง — ต้องมีแค่ไฟล์ HTML เอง |
-| contrast ตาม DESIGN.md ข้อ 4.8 | วัดทุก element ที่มีข้อความ ทุกหน้าจอ ทุกบทบาท รวม modal/sheet ที่ต้องเปิดก่อนวัด |
+| contrast ตาม DESIGN.md ข้อ 4.2 | วัดทุก element ที่มีข้อความ ทุกหน้าจอ ทุกบทบาท รวม modal/sheet ที่ต้องเปิดก่อนวัด — **และทั้งโหมดมืดกับโหมดสว่าง** (ธีม 2 โหมด DESIGN.md ข้อ 1.3.1) |
 | สิทธิ์ตาม role "ซ่อน ไม่ใช่ disable" | สลับ role แล้วนับ input / ตรวจ DOM ว่าข้อมูลหวงไม่หลุด |
 | กฎ boundary (เช่น `<=` ไม่ใช่ `<`) | กดใช้จริงด้วยค่าที่ขอบแล้ววัดผล |
 | ค่าที่ปรากฏหลายที่ (ราคา, ชื่อปุ่ม, ชื่อสถานะ) | เทียบข้ามไฟล์ด้วยสคริปต์ ไม่ใช่ไล่อ่าน |

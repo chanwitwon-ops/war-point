@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>harness: pet.html (mock)</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/pet-animation.css">
 </head>
 <body>
   <!-- harness รัน js/pet.js ของจริงบน mock Firestore (ไม่เก็บข้าม reload) — นักเรียนใหม่ที่ยังไม่มีสัตว์เลี้ยง
@@ -21,13 +22,35 @@
   <script src="../tournament-integration-test/mock-firestore.js"></script>
   <script>delete window.CURRENT_USER;</script>
   <script src="../../js/pet-data.js"></script>
+  <!-- [เพิ่ม 2026-12-06 สเปก 02 ซ.18] ตัวอ่านชุดแบบทดสอบที่ยังไม่ทำ (ประโยคชวนในลูกโป่ง) เหมือน pet.html จริง -->
+  <script src="../../js/home-data.js"></script>
+  <script>
+    // [เพิ่ม 2026-12-06] คลิปอ้าง assets/pets/... เทียบกับหน้า — หน้านี้อยู่ลึก 2 ชั้น จึงชี้กลับไปที่ root ให้เห็นภาพเหมือนหน้าจริง
+    (function () {
+      var f0 = window.fetch;
+      window.fetch = function (u) {
+        var url = new URL(String(u), location.href).href;
+        return /\/experiments\/full-flow-test\/assets\/pets\//.test(url)
+          ? f0.call(this, url.replace("/experiments/full-flow-test/", "/"))
+          : f0.apply(this, arguments);
+      };
+    })();
+  </script>
+  <script src="../../js/pet-animation.js"></script>
   <script src="../../js/pet.js"></script>
   <script>
   (async function () {
     var คะแนน = Number(new URLSearchParams(location.search).get("points") || 60);
     await window.fsSetDoc(window.fsDoc(window.db, "quizAttempts", "h1"), {
-      studentId: "p1", status: "graded", scoreAwarded: คะแนน
+      studentId: "p1", status: "graded", scoreAwarded: คะแนน, quizSetId: "qs-done"
     });
+    // ?pending=N — ชุดแบบทดสอบที่นักเรียนยังไม่ทำ N ชุด (ค่าเริ่ม 0) + ชุดที่ทำแล้ว 1 ชุด + ชุดเทสต์อัตโนมัติ 1 ชุด (ต้องไม่นับ)
+    var ค้าง = Number(new URLSearchParams(location.search).get("pending") || 0);
+    await window.fsSetDoc(window.fsDoc(window.db, "quizSets", "qs-done"), { title: "ชุดที่ทำแล้ว", format: "mcq", fullScore: 10 });
+    await window.fsSetDoc(window.fsDoc(window.db, "quizSets", "qs-test"), { title: "ชุดเทสต์", format: "mcq", fullScore: 10, testOnly: true });
+    for (var i = 1; i <= ค้าง; i++) {
+      await window.fsSetDoc(window.fsDoc(window.db, "quizSets", "qs-p" + i), { title: "ชุดค้าง " + i, format: "mcq", fullScore: 10 });
+    }
     window.CURRENT_USER = { uid: "p1", name: "น้องพี", role: "student" };
     window.dispatchEvent(new Event("auth-ready"));
   })();

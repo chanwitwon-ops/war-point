@@ -82,15 +82,16 @@
     กล่องกำลังโหลด.classList.add("hidden");
     ที่วาง.classList.remove("hidden");
 
-    var html =
-      '<div class="card">' +
-      '<p class="section-title">แต้มของฉัน</p>' +
-      "<p>แต้มที่ใช้ได้ <strong>" + ข้อความตัวเลข(ข้อมูล.pointsAvailable) + "</strong> / สะสมรวม " +
+    var บรรทัดแต้ม =
+      '<p class="pet-points">แต้มที่ใช้ได้ <strong>' + ข้อความตัวเลข(ข้อมูล.pointsAvailable) + "</strong> / สะสมรวม " +
       ข้อความตัวเลข(ข้อมูล.totalPointsEarned) + " แต้ม</p>" +
-      ข้อความเศษแต้ม(ข้อมูล.totalPointsEarned) +
-      "</div>";
+      ข้อความเศษแต้ม(ข้อมูล.totalPointsEarned);
 
-    html += ข้อมูล.pet ? สร้างการ์ดสัตว์เลี้ยง(ข้อมูล) : สร้างการ์ดซื้อไข่(ข้อมูล);
+    // [แก้ 2026-12-06] มีสัตว์เลี้ยงแล้ว: การ์ดสัตว์เลี้ยงขึ้นก่อนและรวมแต้มไว้ในการ์ดเดียว (ตัวสัตว์เลี้ยงคือพระเอกของหน้า)
+    // ยังไม่มี: การ์ดแต้มก่อน แล้วตามด้วยการ์ดซื้อไข่ เหมือนเดิม
+    var html = ข้อมูล.pet
+      ? สร้างการ์ดสัตว์เลี้ยง(ข้อมูล, บรรทัดแต้ม)
+      : '<div class="card"><p class="section-title">แต้มของฉัน</p>' + บรรทัดแต้ม + "</div>" + สร้างการ์ดซื้อไข่(ข้อมูล);
     html += สร้างบันทึกการเติบโต(ข้อมูล.growthHistory);
 
     ที่วาง.innerHTML = html;
@@ -105,7 +106,31 @@
     if (!กล่อง || !ข้อมูล.pet || typeof window.สร้างโชว์สัตว์เลี้ยง !== "function") return;
     var สัตว์ = ข้อมูล.pet;
     var ชื่อสาย = (window.PET_SPECIES_LABELS || {})[สัตว์.speciesKey] || สัตว์.speciesKey;
-    window.สร้างโชว์สัตว์เลี้ยง(กล่อง, สัตว์.speciesKey, { เงา: สัตว์.stage < ขั้นสุดท้าย, ชื่อ: ชื่อสาย });
+    var เงา = สัตว์.stage < ขั้นสุดท้าย;
+    // [เพิ่ม 2026-12-06 สเปก 02 ซ.18] ร่างสุดท้ายแตะเล่นได้ — ประโยคในลูกโป่งอ่านจาก pet-config.js
+    var ประโยคพื้นฐาน = (window.PET_TAP_LINES || []).slice();
+    var โชว์ = window.สร้างโชว์สัตว์เลี้ยง(กล่อง, สัตว์.speciesKey, { เงา: เงา, ชื่อ: ชื่อสาย, ประโยค: ประโยคพื้นฐาน });
+    if (!โชว์ || เงา || typeof โชว์.ตั้งประโยค !== "function") return;
+    // ประโยคชวนทำแบบทดสอบ (ซ.18 ข้อ 5): มีชุดค้างเท่านั้น · อ่านอย่างเดียว · อ่านไม่ได้ = ไม่มีประโยคนี้ หน้าอื่นใช้ได้ปกติ
+    นับชุดค้างครั้งเดียว().then(function (n) {
+      if (n > 0 && window.PET_TAP_LINE_PENDING) {
+        โชว์.ตั้งประโยค(ประโยคพื้นฐาน.concat([window.PET_TAP_LINE_PENDING.replace("{n}", n)]));
+      }
+    });
+  }
+
+  // จำนวนชุดแบบทดสอบที่ยังไม่ทำ — อ่านครั้งเดียวต่อการเปิดหน้า (การ์ดถูกวาดใหม่ทุกครั้งที่กดปุ่ม ไม่ต้องอ่าน quizSets ซ้ำ)
+  // ใช้ตัวอ่านเดียวกับหน้าหลัก (js/home-data.js) ตัวเลขจึงตรงกับไทล์ "ค้างทำ N ชุด" บนหน้าหลัก
+  var ชุดค้าง = null;
+  function นับชุดค้างครั้งเดียว() {
+    if (!ชุดค้าง) {
+      ชุดค้าง = typeof window.โหลดชุดข้อสอบที่ยังไม่ทำ !== "function"
+        ? Promise.resolve(0)
+        : window.โหลดชุดข้อสอบที่ยังไม่ทำ(window.CURRENT_USER.uid)
+            .then(function (รายการ) { return (รายการ || []).length; })
+            .catch(function (err) { console.error(err); return 0; });
+    }
+    return ชุดค้าง;
   }
 
   // ── การ์ดซื้อไข่ (ยังไม่มีสัตว์เลี้ยง) ──
@@ -155,20 +180,22 @@
   }
 
   // ── การ์ดสัตว์เลี้ยงปัจจุบัน ──
-  function สร้างการ์ดสัตว์เลี้ยง(ข้อมูล) {
+  function สร้างการ์ดสัตว์เลี้ยง(ข้อมูล, บรรทัดแต้ม) {
     var สัตว์ = ข้อมูล.pet;
     var ขั้น = สัตว์.stage;
     var ชื่อสาย = (window.PET_SPECIES_LABELS || {})[สัตว์.speciesKey] || สัตว์.speciesKey;
     var สเตตัส = สัตว์.stats || {};
     var สัดส่วนความคืบหน้า = Math.round(((ขั้น + 1) / window.PET_STAGE_LABELS.length) * 100);
 
+    // [แก้ 2026-12-06] จัดเป็น 2 ส่วน: ภาพ (ซ้าย) · ข้อมูล+ปุ่ม (ขวา) บนจอใหญ่ — มือถือซ้อนภาพบน ข้อมูลล่าง ลำดับเดียวกัน
     var html =
-      '<div class="card pet-card">' +
-      '<p class="section-title">สัตว์เลี้ยงปัจจุบัน</p>' +
+      '<div class="card pet-card pet-hero">' +
       // ภาพสัตว์เลี้ยง (สเปก 02 ซ.17) — js/pet-animation.js วาดลงกล่องนี้หลัง innerHTML (ดู ผูกภาพสัตว์เลี้ยง)
-      '<div id="กล่องภาพสัตว์เลี้ยง"></div>' +
+      '<div class="pet-hero-media"><div id="กล่องภาพสัตว์เลี้ยง"></div></div>' +
+      '<div class="pet-hero-info">' +
       '<p class="pet-species">สายพันธุ์: ' + esc(ชื่อสาย) + "</p>" +
       '<p class="pet-stage-name">ขั้นปัจจุบัน: <strong>' + esc(window.PET_STAGE_LABELS[ขั้น] || "—") + "</strong></p>" +
+      (บรรทัดแต้ม || "") +
       '<div class="progress-row">' +
       '<span class="progress-label">ขั้น ' + (ขั้น + 1) + " / " + window.PET_STAGE_LABELS.length + "</span>" +
       '<div class="progress-track"><div class="progress-fill" style="width: ' + สัดส่วนความคืบหน้า + '%"></div></div>' +
@@ -211,7 +238,7 @@
     html +=
       '<div class="btn-row">' +
       '<button type="button" class="btn-danger" id="ปุ่มรีเซ็ต">รีเซ็ต (เริ่มใหม่จากไข่)</button></div>' +
-      "</div>";
+      "</div></div>";
     return html;
   }
 

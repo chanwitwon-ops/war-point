@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ทดสอบ สเปก 02 ซ.18 (ท่าทางสุ่ม + แตะเล่นบนหน้าสัตว์เลี้ยง) แยกจาก Firebase — base ชี้ root ให้ path คลิป assets/pets/... ตรงกับหน้าจริง
+       [แก้ 2026-12-07] ใช้คลิปจริงแล้ว (walk/look/stretch/happy ใน assets/pets/dragon/) — เดิมใช้คลิปต่อสู้แทนชั่วคราว
+       ?placeholder=1 = กลับไปใช้คลิปแทนแบบเดิม (walk→idle · look→hit · stretch→dodge · happy→cast)
+       พารามิเตอร์:
+         ?extras=0          ไม่มีท่าเพิ่ม (จำลองสายที่มีแค่ท่ายืน: แตะแล้วขึ้นแค่ลูกโป่ง)
+         ?fail=walk,happy   จำลองคลิปท่านั้นโหลดไม่ได้ (404) · ?fail=idle = คลิปท่ายืนโหลดไม่ได้
+         ?rm=1              จำลองผู้ใช้ตั้ง "ลดการเคลื่อนไหว"
+         ?pending=3         มีชุดแบบทดสอบค้าง 3 ชุด (เพิ่มประโยคชวนในรายการสุ่ม) · 0 = ไม่มี
+         ?theme=light|dark  บังคับธีม (ไว้วัด contrast ทั้ง 2 โหมด) -->
+  <base href="../../">
+  <title>ทดสอบท่าทางสุ่ม + แตะเล่น (ซ.18)</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pet-animation.css">
+  <script>
+    var q = new URLSearchParams(location.search);
+    if (q.get("theme")) document.documentElement.setAttribute("data-theme", q.get("theme"));
+    var แทน = q.get("placeholder") ? {
+      "dragon/walk.mp4": "dragon/idle.mp4",
+      "dragon/look.mp4": "dragon/hit.mp4",
+      "dragon/stretch.mp4": "dragon/dodge.mp4",
+      "dragon/happy.mp4": "dragon/cast.mp4"
+    } : {};
+    var ล้ม = (q.get("fail") || "").split(",").filter(Boolean);
+    window.คำขอคลิป = []; // ทุก URL คลิปที่หน้าขอ (ตรวจว่าไม่ขอไฟล์ของท่าที่ไม่ได้ตั้งไว้)
+    (function () {
+      var f0 = window.fetch;
+      window.fetch = function (u) {
+        var url = String(u);
+        var m = url.match(/assets\/pets\/(\w+\/(\w+)\.mp4)$/);
+        if (m) {
+          window.คำขอคลิป.push(m[1]);
+          if (ล้ม.indexOf(m[2]) >= 0 && /dragon\//.test(m[1])) return Promise.resolve(new Response("", { status: 404 }));
+          if (แทน[m[1]]) return f0.call(this, url.replace(m[1], แทน[m[1]]));
+        }
+        return f0.apply(this, arguments);
+      };
+    })();
+    if (q.get("extras") === "0") window.PET_SHOWCASE_CLIPS_OVERRIDE = { dragon: [] };
+    if (q.get("rm")) { var m0 = window.matchMedia; window.matchMedia = function (s) { return /reduced-motion/.test(s) ? { matches: true } : m0.call(window, s); }; }
+  </script>
+  <script src="js/pet-config.js"></script>
+  <script src="js/pet-animation.js"></script>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; padding: 16px; }
+    .grid h2 { font-size: 15px; margin: 0 0 6px; }
+    .narrow { max-width: 340px; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div><h2>t1 มังกร ร่างสุดท้าย (แตะเล่นได้)</h2><div class="card pet-card"><div id="t1"></div></div></div>
+    <div class="narrow"><h2>t2 มังกร จอแคบ 340px</h2><div class="card pet-card"><div id="t2"></div></div></div>
+    <div><h2>t3 มังกร ก่อนร่างสุดท้าย (เงา)</h2><div class="card pet-card"><div id="t3"></div></div></div>
+    <div><h2>t4 Pixie ร่างสุดท้าย (มีแค่ท่ายืน)</h2><div class="card pet-card"><div id="t4"></div></div></div>
+  </div>
+  <script>
+    var ค้าง = q.get("pending") == null ? 0 : Number(q.get("pending"));
+    var ประโยค = window.PET_TAP_LINES.slice();
+    if (ค้าง > 0) ประโยค.push(window.PET_TAP_LINE_PENDING.replace("{n}", ค้าง));
+    window.ผลทดสอบ = {
+      t1: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t1"), "dragon", { เงา: false, ชื่อ: "มังกร", ประโยค: ประโยค }),
+      t2: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t2"), "dragon", { เงา: false, ชื่อ: "มังกร", ประโยค: ประโยค }),
+      t3: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t3"), "dragon", { เงา: true, ชื่อ: "มังกร", ประโยค: ประโยค }),
+      t4: สร้างโชว์สัตว์เลี้ยง(document.getElementById("t4"), "pixie", { เงา: false, ชื่อ: "Pixie", ประโยค: ประโยค })
+    };
+
+    // ── ตัวช่วยวัด (อิสระจากโค้ดที่ทดสอบ: อ่านจาก DOM + พิกเซลบน canvas เท่านั้น) ──
+    // ลำดับท่าจาก data-pose ของแต่ละสนาม: window.ลำดับท่า.t1 = [{ t: ms, ท่า }]
+    window.ลำดับท่า = {};
+    ["t1", "t2", "t3", "t4"].forEach(function (id) {
+      window.ลำดับท่า[id] = [];
+      var ที่ = document.getElementById(id);
+      // บันทึกทุกครั้งที่โค้ดตั้งท่า (ตั้งค่าเดิมซ้ำก็นับ — เช่น เดินรอบใหม่ หรือท่าเล่นเดิมซ้ำติดกันซึ่งต้องไม่เกิด)
+      new MutationObserver(function (รายการ) {
+        รายการ.forEach(function (m) {
+          var ท่า = m.target.getAttribute("data-pose");
+          if (ท่า) window.ลำดับท่า[id].push({ t: Math.round(performance.now()), ท่า: ท่า });
+        });
+      }).observe(ที่, { attributes: true, subtree: true, attributeFilter: ["data-pose"] });
+    });
+
+    // วัดตำแหน่งลำตัวจริงจากพิกเซลทึบบน canvas เทียบกับขอบสนาม (px บนจอ)
+    window.วัดตัว = function (id) {
+      var ที่ = document.getElementById(id);
+      var สนาม = ที่.querySelector(".pet-showcase");
+      var cv = ที่.querySelector("canvas");
+      if (!สนาม || !cv) return null;
+      var ctx = cv.getContext("2d");
+      var d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      var x0 = -1, x1 = -1;
+      for (var x = 0; x < cv.width; x += 2) {
+        var นับ = 0;
+        for (var y = 0; y < cv.height; y += 4) if (d[(y * cv.width + x) * 4 + 3] > 128) นับ++;
+        if (นับ >= 2) { if (x0 < 0) x0 = x; x1 = x; }
+      }
+      var a = สนาม.getBoundingClientRect(), r = cv.getBoundingClientRect();
+      var กลับ = (cv.style.transform || "").indexOf("scaleX(-1)") >= 0;
+      var s = r.width / cv.width;
+      var ซ้าย = กลับ ? r.right - x1 * s : r.left + x0 * s;
+      var ขวา = กลับ ? r.right - x0 * s : r.left + x1 * s;
+      return {
+        หันซ้าย: กลับ, ท่า: สนาม.getAttribute("data-pose"),
+        ตัวซ้าย: Math.round(ซ้าย - a.left), ตัวขวา: Math.round(ขวา - a.left), กว้างสนาม: Math.round(a.width),
+        ตัวทึบ: x0 >= 0
+      };
+    };
+
+    // เก็บตัวอย่างทุก ms มิลลิวินาที นาน นานms → Promise<[{ t, ...วัดตัว }]>
+    window.เก็บตัวอย่าง = function (id, นานms, ms) {
+      ms = ms || 100;
+      return new Promise(function (resolve) {
+        var ผล = [], เริ่ม = performance.now();
+        var h = setInterval(function () {
+          var v = window.วัดตัว(id);
+          if (v) { v.t = Math.round(performance.now() - เริ่ม); ผล.push(v); }
+          if (performance.now() - เริ่ม >= นานms) { clearInterval(h); resolve(ผล); }
+        }, ms);
+      });
+    };
+  </script>
+</body>
+</html>

@@ -17,6 +17,11 @@
   var รายการสะสมของครู = [];
   var อาจมีข้อมูลเพิ่ม = true;
   var กำลังโหลดเพิ่ม = false;
+  // [เพิ่ม 2026-12-06 รีวิว] จำนวนงานรอตรวจรายคน (ชื่อเล่น → จำนวน) จาก query แยก where(status == pending_review)
+  // ไม่นับจากหน้าที่โหลดมาแล้ว — เดิมนับจาก 20 ชิ้นล่าสุด งานรอตรวจที่เก่ากว่านั้นไม่ขึ้นป้าย
+  // null = ยังไม่รู้/อ่านไม่สำเร็จ → กลับไปนับจากรายการที่โหลดมาแล้วเหมือนเดิม
+  var รอตรวจรายคน = null;
+  var รอตรวจทั้งหมด = 0;
 
   ถ้าพร้อมแล้วให้โหลด();
 
@@ -94,8 +99,9 @@
       var สถานะที่กรอง = ค่าจากURL("status");
       if (สถานะที่กรอง) {
         รายการทั้งหมด = รายการทั้งหมด.filter(function (a) { return a.status === สถานะที่กรอง; });
-        document.querySelector(".subtitle").textContent =
-          "กำลังแสดงเฉพาะสถานะ " + สถานะที่กรอง + " · รีเฟรชหน้าเพื่อดูทั้งหมด";
+        // [แก้ 2026-12-06 รีวิว] เดิมแสดงรหัสอังกฤษ (pending_review) และบอกให้รีเฟรช ซึ่งรีเฟรชแล้วยังกรองอยู่ (status ค้างใน URL)
+        document.querySelector(".subtitle").innerHTML =
+          "กำลังแสดงเฉพาะงานที่ " + ป้ายสถานะ(สถานะที่กรอง) + ' · <a href="quiz-attempts.html">ดูงานทั้งหมด →</a>';
       }
 
       if (เป็นครู) {
@@ -120,9 +126,33 @@
       window.fsOrderBy("submittedAt", "desc"),
       window.fsLimit(PAGE_SIZE)
     );
-    var สแนปช็อต = await window.fsGetDocs(qหน้าแรก);
-    เก็บผลหน้า(สแนปช็อต);
+    var ผล = await Promise.all([window.fsGetDocs(qหน้าแรก), นับรอตรวจรายคน()]);
+    เก็บผลหน้า(ผล[0]);
     แสดงกลุ่มตามนักเรียน(รายการสะสมของครู, true);
+  }
+
+  // where อย่างเดียว ไม่มี orderBy → ไม่ต้องตั้ง composite index (query เดียวกับ นับงานรอตรวจ ใน js/home-data.js)
+  async function นับรอตรวจรายคน() {
+    try {
+      var สแนปช็อต = await window.fsGetDocs(window.fsQuery(
+        window.fsCollection(window.db, "quizAttempts"),
+        window.fsWhere("status", "==", "pending_review")
+      ));
+      var นับ = {};
+      var รวม = 0;
+      สแนปช็อต.forEach(function (เอกสาร) {
+        var ชื่อ = เอกสาร.data().studentNickname;
+        ชื่อ = ชื่อ == null ? "" : ชื่อ;
+        นับ[ชื่อ] = (นับ[ชื่อ] || 0) + 1;
+        รวม++;
+      });
+      รอตรวจรายคน = นับ;
+      รอตรวจทั้งหมด = รวม;
+    } catch (err) {
+      console.error(err);
+      รอตรวจรายคน = null;
+      รอตรวจทั้งหมด = 0;
+    }
   }
 
   function เก็บผลหน้า(สแนปช็อต) {
@@ -193,12 +223,25 @@
     ลำดับชื่อ.sort(function (a, b) { return a.localeCompare(b, "th"); });
 
     var html = "";
+    // [เพิ่ม 2026-12-06 รีวิว] มุมมองหลักโหลดทีละ 20 ชิ้น — งานรอตรวจที่เก่ากว่าอาจยังไม่มีแถบของนักเรียนคนนั้น
+    // จึงบอกยอดรวมไว้บนสุดพร้อมลิงก์ไปหน้ากรองเฉพาะงานรอตรวจ (หน้านั้นโหลดครบทุกชิ้น)
+    if (แสดงปุ่มโหลดเพิ่ม && รอตรวจทั้งหมด > 0) {
+      html +=
+        '<div class="alert alert-warn">⏳ มีงานรอตรวจทั้งหมด ' + รอตรวจทั้งหมด + " ชิ้น · " +
+        '<a href="quiz-attempts.html?status=pending_review">ดูเฉพาะงานรอตรวจ →</a></div>';
+    }
     ลำดับชื่อ.forEach(function (ชื่อ) {
       var งานของนักเรียนคนนี้ = กลุ่ม[ชื่อ];
+      // [เพิ่ม 2026-12-06] ป้ายรอตรวจบนแถบนักเรียน — ครูเห็นได้ทันทีโดยไม่ต้องกดขยาย (มีข้อความกำกับ ไม่ใช้สีอย่างเดียว)
+      // [แก้ 2026-12-06 รีวิว] มุมมองหลักใช้ยอดจาก query แยก (นับรอตรวจรายคน) · หน้ากรอง/อ่านไม่สำเร็จ นับจากรายการตรงหน้า
+      var รอตรวจ = แสดงปุ่มโหลดเพิ่ม && รอตรวจรายคน
+        ? (รอตรวจรายคน[ชื่อ] || 0)
+        : งานของนักเรียนคนนี้.filter(function (a) { return a.status === "pending_review"; }).length;
       html +=
         '<details class="accordion-group">' +
         '<summary class="accordion-header">' +
         "<span>" + esc(ชื่อ) + "</span>" +
+        (รอตรวจ > 0 ? '<span class="badge badge-pending_review">⏳ รอตรวจ ' + รอตรวจ + "</span>" : "") +
         '<span class="count">' + งานของนักเรียนคนนี้.length + " รายการ</span>" +
         "</summary>" +
         '<div class="accordion-body">' + สร้างตาราง(งานของนักเรียนคนนี้) + "</div>" +

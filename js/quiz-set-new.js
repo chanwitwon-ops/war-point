@@ -219,8 +219,10 @@
       var ตัวเลือกHtml = ข้อ.choices.map(function (c, ci) {
         return (
           '<div class="choice-row">' +
-          '<input type="radio" name="ถูก-' + qi + '" data-q="' + qi + '" data-c="' + ci + '" class="choice-correct"' +
-          (c.isCorrect ? " checked" : "") + ">" +
+          // [แก้ 2026-12-06 รีวิว] ห่อด้วย label ให้พื้นที่แตะ 48×48 (วงกลมเดิม 22px) + บอกชื่อให้โปรแกรมอ่านหน้าจอ
+          '<label class="choice-correct-wrap"><input type="radio" name="ถูก-' + qi + '" data-q="' + qi + '" data-c="' + ci + '" class="choice-correct"' +
+          ' aria-label="ข้อ ' + (qi + 1) + ' ตัวเลือกที่ ' + (ci + 1) + ' เป็นคำตอบที่ถูก"' +
+          (c.isCorrect ? " checked" : "") + "></label>" +
           '<input type="text" data-q="' + qi + '" data-c="' + ci + '" class="choice-text" placeholder="ตัวเลือกที่ ' + (ci + 1) + '" value="' + esc(c.choiceText) + '">' +
           "</div>"
         );

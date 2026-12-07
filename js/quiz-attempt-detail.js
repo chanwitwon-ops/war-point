@@ -92,6 +92,15 @@
       return '<div class="field-row"><span class="k">' + r[0] + "</span><span>" + r[1] + "</span></div>";
     }).join("");
 
+    if (งาน.status === "graded" && งาน.scoreAwarded != null) {
+      html =
+        '<div class="score-hero">' +
+          '<p class="score-hero-label">คะแนนครั้งนี้</p>' +
+          '<p class="score-hero-value"><span class="score-big">' + esc(งาน.scoreAwarded) + "</span>" +
+          (ชุดข้อสอบ ? '<span class="score-full"> / ' + esc(ชุดข้อสอบ.fullScore) + "</span>" : "") + "</p>" +
+        "</div>" + html;
+    }
+
     var เป็นครู = window.CURRENT_USER.role === "teacher";
 
     if (งาน.status === "pending_review" && เป็นครู) {
@@ -312,7 +321,7 @@
         '<p class="section-title">แต้มของชุดนี้: ' + esc(แต้มของชุด) + " แต้ม</p>" +
         '<p class="hint">คะแนนครั้งนี้ ' + (งาน.scoreAwarded == null ? "—" : esc(งาน.scoreAwarded)) + เต็ม +
         " · นับแต้มจากรอบที่ดีที่สุดของชุด (1 คะแนน = 1 แต้ม) ทำรอบหลังได้น้อยกว่าก็ไม่ถูกหัก</p>" +
-        '<div class="btn-row">' + ลิงก์ทำใหม่ + '<a class="btn-ghost" href="pet.html">ไปเลี้ยงสัตว์เลี้ยง →</a></div>' +
+        '<div class="btn-row">' + '<a class="btn" href="pet.html">ไปเลี้ยงสัตว์เลี้ยง →</a>' + ลิงก์ทำใหม่ + "</div>" +
         "</div>";
     } else if (งาน.status === "pending_review") {
       กล่องแต้ม.innerHTML =

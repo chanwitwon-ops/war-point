@@ -46,3 +46,8 @@ node_modules/.cache/
 
 # ── ไฟล์ scratch ของ Playwright MCP ──
 .playwright-mcp/
+
+# ── คลิปที่อัดสำหรับ Demo Day (ไฟล์ใหญ่ เก็บในเครื่อง) ──
+demo-day/videos/
+demo-day/voice/
+demo-day/.auth/

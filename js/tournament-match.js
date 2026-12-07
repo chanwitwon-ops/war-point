@@ -123,6 +123,8 @@
         : null;
       if (!เวที) {
         ที่วางภาพเคลื่อนไหว.innerHTML = '<p class="stage-note">ยังไม่มีคลิปของสายพันธุ์นี้ — แสดงเหตุการณ์เป็นข้อความแทน</p>';
+      } else {
+        วาดแถบเลือดบนฉาก();
       }
 
       ไปตำแหน่ง(0);
@@ -326,22 +328,39 @@
     ปุ่มก้าวถัดไป.disabled = จบแล้ว || กำลังเล่นจังหวะ;
   }
 
+  // ชื่อ + แถบเลือดซ้อนบนฉาก ให้คนดูจอหน้าห้อง/คลิปเห็นเลือดโดยไม่ต้องเลื่อนลงไปดูการ์ดด้านล่าง
+  function วาดแถบเลือดบนฉาก() {
+    var สนาม = ที่วางภาพเคลื่อนไหว.querySelector(".battle-arena");
+    if (!สนาม) return;
+    var hud = document.createElement("div");
+    hud.className = "arena-hud";
+    hud.innerHTML = ["A", "B"].map(function (ค) {
+      return (
+        '<div class="arena-hud-side arena-hud-' + ค + '">' +
+          '<p class="arena-hud-name">' + esc(ฝ่าย[ค].name) + "</p>" +
+          '<div class="arena-hud-track"><div class="arena-hud-fill" data-hp-fill="' + ค + '"></div></div>' +
+          '<p class="arena-hud-text" data-hp-text="' + ค + '"></p>' +
+        "</div>"
+      );
+    }).join("");
+    สนาม.appendChild(hud);
+  }
+
   function วาดHP(สแนป) {
     ["A", "B"].forEach(function (ค) {
       var pool = ฝ่าย[ค].hpPool;
       var hp = สแนป ? สแนป[ค] : null;
-      var แถบ = กล่องฝ่าย.querySelector('[data-hp-fill="' + ค + '"]');
-      var ข้อความ = กล่องฝ่าย.querySelector('[data-hp-text="' + ค + '"]');
-      if (!แถบ || !ข้อความ) return;
-      if (pool == null || hp == null) {
-        แถบ.style.width = "0%";
-        ข้อความ.textContent = "HP: ไม่มีข้อมูล";
-        return;
-      }
-      var สัดส่วน = pool > 0 ? Math.max(0, Math.min(1, hp / pool)) : 0;
-      แถบ.style.width = (สัดส่วน * 100).toFixed(1) + "%";
-      แถบ.classList.toggle("is-low", สัดส่วน <= 0.3);
-      ข้อความ.textContent = "HP " + hp + " / " + pool;
+      var แถบทั้งหมด = document.querySelectorAll('[data-hp-fill="' + ค + '"]');
+      var ข้อความทั้งหมด = document.querySelectorAll('[data-hp-text="' + ค + '"]');
+      var ไม่มีข้อมูล = pool == null || hp == null;
+      var สัดส่วน = ไม่มีข้อมูล ? 0 : (pool > 0 ? Math.max(0, Math.min(1, hp / pool)) : 0);
+      แถบทั้งหมด.forEach(function (แถบ) {
+        แถบ.style.width = (สัดส่วน * 100).toFixed(1) + "%";
+        แถบ.classList.toggle("is-low", !ไม่มีข้อมูล && สัดส่วน <= 0.3);
+      });
+      ข้อความทั้งหมด.forEach(function (ข้อความ) {
+        ข้อความ.textContent = ไม่มีข้อมูล ? "HP: ไม่มีข้อมูล" : "HP " + hp + " / " + pool;
+      });
     });
   }
 
@@ -381,6 +400,13 @@
     } finally {
       กำลังเล่นจังหวะ = false;
       รีเฟรช();
+    }
+    // [เพิ่ม 2026-12-06 สเปก 02 ซ.18 ข้อ 6] รีเพลย์เดินถึงเหตุการณ์สุดท้าย → ผู้ชนะเล่นท่าดีใจ 1 ครั้งแล้วกลับท่ายืน
+    // (ทั้งกดเล่นจนจบและกดก้าวทีละจังหวะ) · ฝั่งแพ้คงจางเป็นเงาเหมือนเดิม · เสมอรอครูตัดสิน = ไม่มีใครดีใจ
+    // สายที่ไม่มีคลิปดีใจ = ไม่มีอะไรเกิดขึ้น · ไม่รอท่าจบ ปุ่มเล่นใหม่/กลับไปต้นกดได้ทันที (กลับไปต้น = รีเซ็ตเป็นท่ายืน)
+    if (เวที && typeof เวที.ดีใจ === "function" && รุ่น === รุ่นการเล่น && ตำแหน่ง >= เหตุการณ์.length) {
+      var ผู้ชนะ = ผู้ชนะจริง();
+      if (ผู้ชนะ) เวที.ดีใจ(ผู้ชนะ);
     }
   }
 

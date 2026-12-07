@@ -14,9 +14,34 @@
 //   → Promise  เล่นท่ายิง + ลูกพลังบินตรงไปหาเป้า + ท่ารับ · ลูกที่สอง = ยิงต่อทันทีไม่เล่นท่าร่ายซ้ำ
 // เวที.ข้อความลอย(ฝั่ง, ข้อความ)                  แสดงตัวเลข/คำเหนือหัวชั่วครู่
 // เวที.หมดแรง(ฝั่ง)  /  เวที.รีเซ็ต()               ทำให้ตัวที่แพ้จางลง / กลับสภาพเริ่มต้น
+// เวที.ดีใจ(ฝั่ง) → Promise<bool>                    ท่าชนะ (สเปก 02 ซ.18 ข้อ 6) — false = สายนี้ไม่มีคลิปดีใจ
+// window.สร้างโชว์สัตว์เลี้ยง(...)                   หน้าสัตว์เลี้ยง (ซ.17 + ซ.18) — สัญญาอยู่ที่ตัวฟังก์ชันด้านล่าง
 // ─────────────────────────────────────────────────────────────
 
 (function () {
+  // [เพิ่ม 2026-12-07] ภาพฉากหลังโคลอสเซียมแบบภาพนิ่ง (ใบสั่งงานเจนรอบ 2 ข้อ 7) — อ้างจากตำแหน่งของสคริปต์นี้ (js/ → root)
+  // หน้าทดสอบที่อยู่ลึกใน experiments/ จึงได้ภาพเดียวกับหน้าจริง · โหลดไม่ได้ = ใช้ฉาก SVG ที่โค้ดวาดเหมือนเดิม
+  var รากเว็บ = document.currentScript && document.currentScript.src
+    ? new URL("../", document.currentScript.src).href
+    : document.baseURI;
+  var ไฟล์ภาพฉาก = new URL("assets/arena/colosseum-night.webp", รากเว็บ).href;
+  var ภาพฉากพร้อม = null; // Promise<bool> โหลดครั้งเดียวทั้งหน้า
+  function ติดภาพฉาก(สนาม) {
+    if (!ภาพฉากพร้อม) {
+      ภาพฉากพร้อม = new Promise(function (resolve) {
+        var ภาพ = new Image();
+        ภาพ.onload = function () { resolve(true); };
+        ภาพ.onerror = function () { console.warn("โหลดภาพฉากไม่ได้ ใช้ฉาก SVG แทน: " + ไฟล์ภาพฉาก); resolve(false); };
+        ภาพ.src = ไฟล์ภาพฉาก;
+      });
+    }
+    ภาพฉากพร้อม.then(function (ได้) {
+      if (!ได้ || !สนาม.isConnected) return;
+      สนาม.style.backgroundImage = 'url("' + ไฟล์ภาพฉาก + '")';
+      สนาม.classList.add("has-plate");
+    });
+  }
+
   // [เพิ่ม 2026-11-17 F3] ความเร็วรีเพลย์ (1 = ปกติ, 2 = เร็วสองเท่า) — ใช้ทั้งคลิป (playbackRate)
   // และเวลาที่โค้ดกำหนดเอง (ลูกพลังบิน, รอ, กองเชียร์) · หน้า tournament-match ตั้งผ่าน window.ตั้งความเร็วรีเพลย์()
   var ความเร็ว = 1;
@@ -67,6 +92,15 @@
       // hit: ข้ามลำแสงสีขาวที่ AI ใส่มาเอง (เฟรม 3–12) เริ่มที่ท่าเบ้หน้ากลางแรงกระแทก
       // dodge: ข้ามช่วงย่อตัวเตรียมกระโดด (กระโดดจริงเริ่ม 0.75 วินาที)
       startOffset: { idle: 0, cast: 0, hit: 0.55, dodge: 0.6 },
+      // [เพิ่ม 2026-12-06 สเปก 02 ซ.18] ท่าบนหน้าสัตว์เลี้ยงที่ "วางไฟล์แล้ว" (ชื่อท่า = ชื่อไฟล์ <ท่า>.mp4 ใน base)
+      // ใส่ชื่อเฉพาะท่าที่มีไฟล์จริง (ไม่ใส่ = ข้ามท่านั้น ไม่ขอไฟล์ที่ยังไม่มี)
+      // [แก้ 2026-12-07] วางไฟล์จากใบสั่งงานเจนรอบ 2 แล้ว 4 ท่า — วัดกรอบตัว (คีย์สีเดียวกับโค้ดนี้ 8fps ทุกเฟรม)
+      // ต้น/ท้ายคลิปตรงกับท่าต่อสู้เดิม x 214–588 y 32–470 ทุกคลิป จึงไม่ต้องมี fit · walk ท้ายคลิปหางแกว่งไปทางขวา ~30px ตัวไม่เลื่อน
+      // (idle ใหม่ที่เจนมาซูมใหญ่จนเท้าขาด x 146–638 y 14–494 — ยังไม่ใช้ ใช้ idle เดิมไปก่อน)
+      ท่าโชว์: ["walk", "look", "stretch", "happy"],
+      // ท่าที่กางออกเกินกรอบท่ายืนมากสุด (จุดในเฟรม 864): happy x 150–676 เทียบท่ายืน 214–588 → ขวา +88 ซ้าย −64
+      // หันได้ทั้งสองทาง จึงเผื่อเท่ากันสองข้าง 90 จุด (หน้าสัตว์เลี้ยงใช้กันท่าดีใจ/บิดขี้เกียจล้นขอบเวที ซ.18-c)
+      เผื่อท่ากว้าง: 90,
       flip: { dodge: false, hit: false },
       // ลูกไฟกลมหลุดจากปากที่ 1.75 วินาที (เฟรม 42) แกนลูกศูนย์กลาง (706, 259) กว้างราว 57px
       // หลังจากนั้น AI ยืดเป็นสายไฟถึงขอบจอ → ลบทุกพิกเซลทางขวาของ x 650 (ปลายจมูกไปไกลสุด ~642)
@@ -95,6 +129,22 @@
   };
 
   var ท่าทั้งหมด = ["idle", "cast", "hit", "dodge"];
+
+  // ── [เพิ่ม 2026-12-06 สเปก 02 ซ.18] ท่าเพิ่มนอกเหนือ 4 ท่าต่อสู้ ──
+  //   walk    = เดินอยู่กับที่ หันขวา (โค้ดเลื่อนตัวไปบนพื้นเวทีและกลับภาพตอนเดินซ้ายเอง)
+  //   look / stretch = ท่าเล่น (มองซ้ายขวา / บิดขี้เกียจ) เล่นจบคลิป 1 ครั้ง
+  //   happy   = ดีใจ/หัวเราะ — ตอนเด็กแตะสัตว์เลี้ยง (ข้อ 3) และท่าชนะตอนรีเพลย์จบ (ข้อ 6)
+  // รายการต่อสายอยู่ที่ PET_CLIP_CONFIG[สาย].ท่าโชว์ — สายที่ไม่มีรายการ (Pixie ตอนนี้) = ยืนอย่างเดียว ไม่มีท่าดีใจ (ข้อ 8)
+  // หน้าทดสอบตั้ง window.PET_SHOWCASE_CLIPS_OVERRIDE = { dragon: [...] } ก่อนสร้างเวที/โชว์ เพื่อลองด้วยคลิปแทนชั่วคราวได้
+  var ท่าเล่นทั้งหมด = ["look", "stretch"];
+  function ท่าเพิ่มของ(speciesKey) {
+    var แทน = window.PET_SHOWCASE_CLIPS_OVERRIDE;
+    if (แทน && Array.isArray(แทน[speciesKey])) return แทน[speciesKey].slice();
+    var c = PET_CLIP_CONFIG[speciesKey];
+    return c && Array.isArray(c.ท่าโชว์) ? c.ท่าโชว์.slice() : [];
+  }
+  function สุ่มช่วง(ต่ำ, สูง) { return ต่ำ + Math.random() * (สูง - ต่ำ); }
+  function สุ่มจาก(รายการ) { return รายการ[Math.floor(Math.random() * รายการ.length)]; }
 
   // พื้นหลังคลิปเป็นสีน้ำเงิน (ดู comment ใน battle-test.html เรื่องไล่เฉด) — ค่าเดียวกับที่ทดสอบผ่านแล้ว
   function ความโปร่งใส(r, g, b) {
@@ -152,16 +202,20 @@
     return v;
   }
 
-  function สร้างตัวละคร(canvas, config, หันซ้าย) {
+  function สร้างตัวละคร(canvas, config, หันซ้าย, ท่าเพิ่ม) {
     var ctx = canvas.getContext("2d", { willReadFrequently: true });
     var วิดีโอ = {};
-    ท่าทั้งหมด.forEach(function (ท่า) {
+    var พร้อม = {}; // [เพิ่ม 2026-12-06 ซ.18] ท่าที่โหลดเฟรมแรกได้แล้ว — ท่าดีใจที่โหลดไม่ได้จะถูกข้าม
+    // ท่าต่อสู้ 4 ท่าเสมอ + ท่าดีใจถ้าสายนี้มีคลิป (ใช้เป็นท่าชนะ ซ.18 ข้อ 6) — ท่าเดิน/ท่าเล่นใช้แค่หน้าสัตว์เลี้ยง ไม่โหลดที่นี่
+    var ท่าที่โหลด = ท่าทั้งหมด.concat((ท่าเพิ่ม || []).indexOf("happy") >= 0 ? ["happy"] : []);
+    ท่าที่โหลด.forEach(function (ท่า) {
       var v = วิดีโอเงียบ();
       blobของ(config.base + ท่า + ".mp4").then(function (url) { v.src = url; }).catch(function (e) { console.error(e); });
       var offset = config.startOffset[ท่า] || 0;
       if (offset > 0) {
         v.addEventListener("loadedmetadata", function () { v.currentTime = offset; }, { once: true });
       }
+      v.addEventListener("loadeddata", function () { พร้อม[ท่า] = true; }, { once: true });
       วิดีโอ[ท่า] = v;
     });
 
@@ -260,8 +314,18 @@
       });
     }
 
+    // [เพิ่ม 2026-12-06 สเปก 02 ซ.18 ข้อ 6] ท่าชนะ: เล่นท่าดีใจ 1 ครั้งแล้วกลับท่ายืน
+    // สายที่ไม่มีคลิปดีใจ/โหลดไม่ได้ = ไม่ทำอะไร (resolve false) · ถูกรีเซ็ตกลางท่า = ไม่ดึงกลับมายืนซ้ำ
+    function เล่นดีใจ() {
+      if (!วิดีโอ.happy || !พร้อม.happy) return Promise.resolve(false);
+      return เล่น("happy", false).then(function () {
+        if (ปัจจุบัน === วิดีโอ.happy) เล่น("idle", true);
+        return true;
+      });
+    }
+
     เล่น("idle", true);
-    return { canvas: canvas, เล่น: เล่น, เล่นท่าร่าย: เล่นท่าร่าย, ทำลาย: function () { หยุดวาด = true; } };
+    return { canvas: canvas, เล่น: เล่น, เล่นท่าร่าย: เล่นท่าร่าย, เล่นดีใจ: เล่นดีใจ, ทำลาย: function () { หยุดวาด = true; } };
   }
 
   // ── ฉากโคลอสเซียมยามค่ำคืน (inline SVG วาดด้วยโค้ด ไม่มีไฟล์ภาพ) [เพิ่ม 2026-11-08 — ทดลอง] ──
@@ -318,70 +382,394 @@
   }
 
   // ── [เพิ่ม 2026-11-28 สเปก 02 ซ.17] โชว์สัตว์เลี้ยงบนหน้า pet.html ──
-  // window.สร้างโชว์สัตว์เลี้ยง(ที่วาง, speciesKey, { เงา: bool, ชื่อ: string }) → { ทำลาย } | null
+  // window.สร้างโชว์สัตว์เลี้ยง(ที่วาง, speciesKey, { เงา: bool, ชื่อ: string, ประโยค?: string[] })
+  //   → { ทำลาย, ตั้งประโยค(string[]) } | null
   //   ร่างสุดท้าย: คลิปท่ายืน (idle.mp4) เล่นวน ตัดพื้นหลังด้วยคีย์สีเดียวกับฉากต่อสู้ บนฉากโคลอสเซียมเดียวกัน
   //   ก่อนร่างสุดท้าย (เงา: true): วาดเป็นเงาทึบสี --bg-arena (ขอบแสงจาก CSS) — คลิปมีแต่หน้าตาร่างสุดท้าย
-  //   โหลดคลิปเดียว (ไม่ใช่ 4 ท่าแบบเวทีต่อสู้) · ลดการเคลื่อนไหว: วาดเฟรมแรกครั้งเดียว ไม่เล่นวน
+  //   ลดการเคลื่อนไหว: วาดเฟรมแรกครั้งเดียว ไม่เล่นวน
   //   หน้าวาดการ์ดใหม่ทุกครั้งที่กดปุ่ม → canvas หลุดจากหน้าเมื่อไหร่ก็หยุดวาดและหยุดวิดีโอเอง
+  //
+  // [เพิ่ม 2026-12-06 สเปก 02 ซ.18] ร่างสุดท้ายมีชีวิต + แตะเล่นได้ (เงา = ไม่มีทั้งสองอย่าง ข้อ 1)
+  //   ท่าทางสุ่ม (ข้อ 2): ยืน · เดินไป-กลับบนพื้นเวที · ท่าเล่น (look/stretch) — สุ่มทั้งท่าและช่วงเวลา
+  //     ไม่มีลำดับตายตัว · ท่าเล่นเดียวกันไม่ต่อกันทันที · ไม่ได้เดิน/ไม่ได้เล่นเกิน 18 วินาทีจะถูกสุ่มให้ก่อน
+  //     (AC ซ.18-a: ใน 60 วินาทีต้องเห็นครบทุกแบบที่สายนี้มีคลิป)
+  //   เดิน: ตำแหน่งที่ติดตามคือ "กลางลำตัว" (วัดจากพิกเซลทึบของเฟรมแรก) ไม่ใช่กรอบ canvas — ตัวละครกิน
+  //     แค่ราวครึ่งกลางของเฟรม 864 จุด ถ้าใช้กรอบ canvas จะแทบไม่มีที่ให้เดินบนจอแคบ · ชนขอบ = หันกลับ
+  //     กลับภาพแล้วกลางลำตัวยังอยู่ที่เดิม (ไม่กระตุกตอนหัน) · หันหน้าตามทางเดินเสมอ ท่าอื่นหันตามทิศล่าสุด
+  //   แตะ/คลิก/Enter/Space (ข้อ 3, 9): หยุดท่าที่ทำอยู่ → ท่าดีใจ (ถ้ามีคลิป) + ลูกโป่งคำพูด 1 ประโยค ไม่มีเสียง
+  //     ระหว่างตอบสนองแตะซ้ำไม่มีผล · แตะได้ไม่จำกัด · ไม่บันทึกอะไรเลย (ข้อ 4, 10)
+  //   ประโยคมาจากผู้เรียก (pet.js อ่านจาก pet-config.js) — ไฟล์นี้ไม่เป็นเจ้าของถ้อยคำ
+  //   ลดการเคลื่อนไหว (ข้อ 7): ภาพนิ่ง ไม่เดิน ไม่สุ่มท่า ไม่มีท่าดีใจ แต่แตะแล้วลูกโป่งยังขึ้น
+  //   ท่าที่ไม่มีคลิป/โหลดไม่ได้ = ข้ามท่านั้น (ข้อ 8) · คลิปท่ายืนโหลดไม่ได้ = ไม่มีภาพทั้งกล่อง (ซ.17 ข้อ 5)
+  var เวลาลูกโป่งขั้นต่ำ = 2600;     // ms ที่ลูกโป่งค้างอย่างน้อย (ไม่มีท่าดีใจ = เวลาตอบสนองทั้งหมด)
+  var ไม่ได้ทำนานสุด = 18000;        // ms — ไม่ได้ยืน/เดิน/เล่นนานเกินนี้ ให้ทำก่อน
+  var ความเร็วเดินพื้นฐาน = 0.35;     // ความกว้างลำตัวต่อวินาที (สายไหนเดินเร็ว/ช้ากว่านี้ ตั้ง config.ความเร็วเดิน)
+  var ระยะขอบเวที = 8;               // px เว้นจากขอบซ้าย/ขวาของเวที (เท่า padding ของ .battle-arena)
+
   window.สร้างโชว์สัตว์เลี้ยง = function (ที่วาง, speciesKey, ตัวเลือก) {
     var config = PET_CLIP_CONFIG[speciesKey];
     if (!config || !ที่วาง) return null;
     ตัวเลือก = ตัวเลือก || {};
     var เงา = !!ตัวเลือก.เงา;
     var ชื่อ = ตัวเลือก.ชื่อ || speciesKey;
+    var เล่นได้ = !เงา; // ซ.18 ข้อ 1
     var คำอธิบาย = เงา ? "เงาของ" + ชื่อ + " — ยังไม่ถึงร่างสุดท้าย" : ชื่อ + " ร่างสุดท้าย";
 
-    ที่วาง.innerHTML =
-      '<div class="battle-arena pet-showcase' + (เงา ? " is-silhouette" : "") + '" role="img">' +
-        สร้างฉากโคลอสเซียม() +
-        '<div class="battle-side"><canvas class="battle-sprite" width="864" height="496"></canvas></div>' +
-        (เงา ? '<p class="pet-showcase-caption">ถึงร่างสุดท้ายแล้วจะเห็นตัวจริง</p>' : "") +
-      "</div>";
+    // ร่างสุดท้าย: สนามเป็น group (ไม่ใช่ role=img — ปุ่มที่อยู่ใน img จะถูกโปรแกรมอ่านหน้าจอมองข้าม)
+    // ตัวสัตว์เลี้ยงเป็นปุ่มจริง (โฟกัสได้ Enter/Space = แตะ) · ลูกโป่งเป็น role=status อยู่ใน DOM ตั้งแต่แรก
+    // (live region ต้องมีอยู่ก่อนเปลี่ยนข้อความ โปรแกรมอ่านหน้าจอถึงจะอ่าน)
+    ที่วาง.innerHTML = เล่นได้
+      ? '<div class="battle-arena pet-showcase is-interactive" role="group">' +
+          สร้างฉากโคลอสเซียม() +
+          '<button type="button" class="battle-side pet-tap">' +
+            '<canvas class="battle-sprite" width="864" height="496" aria-hidden="true"></canvas></button>' +
+          '<p class="pet-bubble" role="status" aria-live="polite" aria-atomic="true"></p>' +
+        "</div>"
+      : '<div class="battle-arena pet-showcase is-silhouette" role="img">' +
+          สร้างฉากโคลอสเซียม() +
+          '<div class="battle-side"><canvas class="battle-sprite" width="864" height="496"></canvas></div>' +
+          '<p class="pet-showcase-caption">ถึงร่างสุดท้ายแล้วจะเห็นตัวจริง</p>' +
+        "</div>";
     var สนาม = ที่วาง.querySelector(".pet-showcase");
+    ติดภาพฉาก(สนาม);
     สนาม.setAttribute("aria-label", คำอธิบาย);
+    var ตัว = ที่วาง.querySelector(".battle-side");          // ปุ่ม (ร่างสุดท้าย) หรือ div (เงา)
     var canvas = ที่วาง.querySelector("canvas");
+    var ลูกโป่ง = ที่วาง.querySelector(".pet-bubble");
+    // ชื่อภาษาอังกฤษ (Pixie) เว้นวรรคก่อนตามการเขียนไทยปกติ — ชื่อไทยติดกัน ("เล่นกับมังกร")
+    if (เล่นได้) ตัว.setAttribute("aria-label", "เล่นกับ" + (/^[A-Za-z0-9]/.test(ชื่อ) ? " " : "") + ชื่อ);
     var ctx = canvas.getContext("2d", { willReadFrequently: true });
     var สีเงา = getComputedStyle(document.documentElement).getPropertyValue("--bg-arena").trim();
     var ลดการเคลื่อนไหว = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    var v = วิดีโอเงียบ();
-    v.loop = !ลดการเคลื่อนไหว;
     var หยุด = false;
+    var วิดีโอ = {};       // ท่า → <video>
+    var พร้อม = {};        // ท่า → true เมื่อเฟรมแรกพร้อม (ท่าที่ไม่อยู่ที่นี่ = ข้าม)
+    var ปัจจุบัน = null;   // <video> ที่กำลังวาด
+    var หันซ้าย = false;   // คลิปทุกท่าหันขวา — หันซ้าย = กลับภาพ
+    var กรอบตัว = null;    // { x0, x1, y0, y1, หัวX } พิกัดใน canvas (หันขวา) จากพิกเซลทึบของเฟรมแรก
+    var ตัวX = null;       // กลางลำตัวในสนาม (px ก่อนซูม) — null = ตำแหน่งตั้งต้น (ไม่เลื่อน)
+    var เลื่อน = 0;        // translateX ของปุ่มตอนนี้ (px)
+    var เดิน = null;       // { จบที่, ล่าสุด } ระหว่างเดิน
+    var ตัวจับเวลา = null;
+    var รุ่นท่า = 0;       // เพิ่มทุกครั้งที่เริ่มท่าใหม่/ถูกแตะ — callback ของท่าเก่าที่ค้างอยู่จะไม่ทำงานต่อ
+    var ท่าก่อน = null;    // "ยืน" | "เดิน" | ชื่อท่าเล่น
+    var ตอบสนอง = false;   // กำลังตอบสนองการแตะ (ข้อ 3: แตะซ้ำไม่มีผล)
+    var เดินล่าสุด = 0, เล่นล่าสุด = 0, ยืนล่าสุด = 0;
+    var ประโยคทั้งหมด = [];
+    var ประโยคก่อน = null;
+    var ตัวซ่อนลูกโป่ง = null;
+    var ความเร็วเดิน = config.ความเร็วเดิน || ความเร็วเดินพื้นฐาน;
 
+    function ตั้งประโยค(รายการ) {
+      ประโยคทั้งหมด = (Array.isArray(รายการ) ? รายการ : []).filter(function (p) { return typeof p === "string" && p.trim() !== ""; });
+    }
+    ตั้งประโยค(ตัวเลือก.ประโยค);
+
+    // ── วาด ──
     function วาดเฟรม() {
-      วาดแบบคีย์สี(ctx, v, canvas.width, canvas.height, null, null);
+      วาดแบบคีย์สี(ctx, ปัจจุบัน, canvas.width, canvas.height, null, null);
       if (เงา) {
         // source-in: ทาสีเงาเฉพาะพิกเซลที่ยังทึบหลังคีย์สี (= ตัวละคร) รูปทรงเดิม รายละเอียดหายหมด
         ctx.globalCompositeOperation = "source-in";
         ctx.fillStyle = สีเงา;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.globalCompositeOperation = "source-over";
+      } else if (!กรอบตัว && ปัจจุบัน === วิดีโอ.idle) {
+        กรอบตัว = หากรอบตัว();
       }
     }
-    function ทำลาย() { หยุด = true; v.pause(); }
-    function วนวาด() {
+
+    // กรอบลำตัวจากพิกเซลทึบหลังคีย์สี (สุ่มทุก 2 จุด) — นับเฉพาะแถว/คอลัมน์ที่ทึบตั้งแต่ 3 จุด กันจุดสีหลงจากคีย์สี
+    // หัวX = กลางของพิกเซลทึบในแถบบนสุด 20% ของลำตัว ใช้วางลูกโป่งเหนือหัว
+    function หากรอบตัว() {
+      var w = canvas.width, h = canvas.height;
+      var d = ctx.getImageData(0, 0, w, h).data;
+      var นับคอลัมน์ = new Array(w).fill(0), นับแถว = new Array(h).fill(0);
+      var x, y;
+      for (y = 0; y < h; y += 2) {
+        for (x = 0; x < w; x += 2) {
+          if (d[(y * w + x) * 4 + 3] > 128) { นับคอลัมน์[x]++; นับแถว[y]++; }
+        }
+      }
+      var x0 = -1, x1 = -1, y0 = -1, y1 = -1;
+      for (x = 0; x < w; x += 2) if (นับคอลัมน์[x] >= 3) { if (x0 < 0) x0 = x; x1 = x; }
+      for (y = 0; y < h; y += 2) if (นับแถว[y] >= 3) { if (y0 < 0) y0 = y; y1 = y; }
+      if (x0 < 0 || y0 < 0 || x1 - x0 < 20) return null;
+      var ขอบหัว = y0 + (y1 - y0) * 0.2, รวม = 0, นับ = 0;
+      for (y = y0; y <= ขอบหัว; y += 2) {
+        for (x = x0; x <= x1; x += 2) {
+          if (d[(y * w + x) * 4 + 3] > 128) { รวม += x; นับ++; }
+        }
+      }
+      return { x0: x0, x1: x1, y0: y0, y1: y1, หัวX: นับ ? รวม / นับ : (x0 + x1) / 2 };
+    }
+
+    // ── ตำแหน่งบนเวที ──
+    // ใช้ offsetLeft/offsetWidth (หน่วยก่อนซูม CSS ไม่โดน transform) — ค่าเดียวกับ translateX ที่ตั้งให้ปุ่ม
+    function เรขาคณิต() {
+      var s = ตัว.offsetWidth / 864;
+      var k = กรอบตัว || { x0: 0, x1: 864 };
+      var กลางในcanvas = (k.x0 + k.x1) / 2;
+      var ครึ่งตัว = ((k.x1 - k.x0) / 2) * s;
+      var กว้างสนาม = สนาม.clientWidth;
+      // [แก้ 2026-12-07] กรอบตัววัดจากท่ายืน แต่ท่าอื่นกางออกกว้างกว่า (วัดคลิปจริงทุกเฟรม: ดีใจเกินท่ายืนสูงสุด 88 จุด
+      // บิดขี้เกียจ 44 · ในเฟรม 864) — เผื่อขอบไว้ให้ท่าที่กว้างที่สุดยังอยู่ในเวทีแม้หยุดทำท่าตอนชิดขอบ
+      var เผื่อท่ากว้าง = (config.เผื่อท่ากว้าง || 0) * s;
+      return {
+        s: s,
+        ซ้ายเดิม: ตัว.offsetLeft,
+        กว้างสนาม: กว้างสนาม,
+        ครึ่งตัว: ครึ่งตัว,
+        ต่ำสุด: ระยะขอบเวที + เผื่อท่ากว้าง + ครึ่งตัว,
+        สูงสุด: กว้างสนาม - ระยะขอบเวที - เผื่อท่ากว้าง - ครึ่งตัว,
+        กลางที่: function (ซ้าย) { return (ซ้าย ? 864 - กลางในcanvas : กลางในcanvas) * s; }
+      };
+    }
+
+    function มีที่เดิน(g) {
+      g = g || เรขาคณิต();
+      return !!กรอบตัว && g.สูงสุด - g.ต่ำสุด >= g.ครึ่งตัว; // เดินได้อย่างน้อยครึ่งตัว ถึงจะดูเป็นการเดิน
+    }
+
+    function วางตัว() {
+      var g = เรขาคณิต();
+      var t = 0;
+      if (ตัวX !== null) {
+        if (g.สูงสุด >= g.ต่ำสุด) ตัวX = Math.min(g.สูงสุด, Math.max(g.ต่ำสุด, ตัวX)); // เวทีหดตอนหมุนจอ/ย่อหน้าต่าง
+        t = ตัวX - g.ซ้ายเดิม - g.กลางที่(หันซ้าย);
+      }
+      if (Math.abs(t - เลื่อน) >= 0.5 || (t === 0 && เลื่อน !== 0)) {
+        เลื่อน = t;
+        ตัว.style.transform = Math.abs(t) < 0.5 ? "" : "translateX(" + t.toFixed(1) + "px)";
+      }
+      var กลับ = หันซ้าย ? "scaleX(-1)" : "";
+      if (canvas.style.transform !== กลับ) canvas.style.transform = กลับ;
+    }
+
+    function ก้าวเดิน(ตอนนี้) {
+      var g = เรขาคณิต();
+      if (!มีที่เดิน(g)) { เดิน = null; ต่อไป(); return; }
+      if (ตัวX === null) ตัวX = g.ซ้ายเดิม + g.กลางที่(หันซ้าย);
+      var dt = Math.min(0.1, Math.max(0, (ตอนนี้ - เดิน.ล่าสุด) / 1000)); // แท็บกลับมาจากเบื้องหลัง = ไม่วาร์ป
+      เดิน.ล่าสุด = ตอนนี้;
+      ตัวX += (หันซ้าย ? -1 : 1) * g.ครึ่งตัว * 2 * ความเร็วเดิน * dt;
+      // ถึงขอบแล้วหันกลับ (AC ซ.18-c) — ตรึงไว้ที่ขอบ ไม่ล้นออกนอกเวที
+      if (ตัวX >= g.สูงสุด) { ตัวX = g.สูงสุด; หันซ้าย = true; }
+      else if (ตัวX <= g.ต่ำสุด) { ตัวX = g.ต่ำสุด; หันซ้าย = false; }
+      if (ตอนนี้ >= เดิน.จบที่) { เดิน = null; ต่อไป(); }
+    }
+
+    function วนวาด(ตอนนี้) {
       if (หยุด) return;
       if (!canvas.isConnected) { ทำลาย(); return; }
-      if (v.readyState >= 2) วาดเฟรม();
+      if (ปัจจุบัน && ปัจจุบัน.readyState >= 2) วาดเฟรม();
+      if (เล่นได้) {
+        if (เดิน) ก้าวเดิน(ตอนนี้ || performance.now());
+        วางตัว();
+      }
       requestAnimationFrame(วนวาด);
     }
 
-    blobของ(config.base + "idle.mp4").then(function (url) {
-      v.src = url;
+    // ── คลิป ──
+    function โหลดท่า(ท่า) {
+      var v = วิดีโอเงียบ();
+      วิดีโอ[ท่า] = v;
+      return blobของ(config.base + ท่า + ".mp4").then(function (url) {
+        var offset = (config.startOffset && config.startOffset[ท่า]) || 0;
+        if (offset > 0) v.addEventListener("loadedmetadata", function () { v.currentTime = offset; }, { once: true });
+        v.addEventListener("loadeddata", function () { if (!หยุด) พร้อม[ท่า] = true; }, { once: true });
+        // ไฟล์มีแต่ถอดรหัสไม่ได้ = ข้ามท่านั้น (ข้อ 8)
+        v.addEventListener("error", function () { delete พร้อม[ท่า]; });
+        v.src = url;
+        return v;
+      });
+    }
+
+    // สลับไปคลิปของท่า · ท่าที่ยังไม่พร้อม = ยืนแทน · วนซ้ำต่อจากเดิมได้ (ยืนต่อ/เดินต่อไม่ต้องเริ่มคลิปใหม่)
+    function เปลี่ยนคลิป(ท่า, วน) {
+      var v = วิดีโอ[ท่า];
+      if (!v || !พร้อม[ท่า]) { v = วิดีโอ.idle; วน = true; }
+      if (ปัจจุบัน === v && วน && !v.paused) return v;
+      Object.keys(วิดีโอ).forEach(function (k) { if (วิดีโอ[k] !== v) วิดีโอ[k].pause(); });
+      ปัจจุบัน = v;
+      v.loop = !!วน;
+      if (!วน) v.currentTime = (config.startOffset && config.startOffset[ท่า]) || 0;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* autoplay ถูกบล็อก — ยังวาดเฟรมที่มีได้ */ });
+      return v;
+    }
+
+    // เล่นคลิปจบ 1 ครั้ง → resolve (กันค้าง: ความยาวคลิป + 1.5 วินาที) · ท่าไม่มีคลิป = ยืนสั้นๆ แทน
+    function เล่นครั้งเดียว(ท่า) {
+      return new Promise(function (resolve) {
+        if (!พร้อม[ท่า]) { เปลี่ยนคลิป("idle", true); setTimeout(resolve, 1500); return; }
+        var v = เปลี่ยนคลิป(ท่า, false);
+        var เสร็จ = false;
+        var กันค้าง = setTimeout(จบ, ((isFinite(v.duration) && v.duration > 0 ? v.duration : 4) + 1.5) * 1000);
+        function จบ() {
+          if (เสร็จ) return;
+          เสร็จ = true;
+          clearTimeout(กันค้าง);
+          v.removeEventListener("ended", จบ);
+          resolve();
+        }
+        v.addEventListener("ended", จบ);
+      });
+    }
+
+    // ── ตัวสุ่มท่า (ข้อ 2) ──
+    function เลือกท่าถัดไป() {
+      var ตอนนี้ = performance.now();
+      var เดินได้ = !!พร้อม.walk && มีที่เดิน();
+      // ท่าเล่นเดียวกันไม่ต่อกันทันที (AC ซ.18-a) — มีท่ายืน/เดินคั่นแล้วกลับมาได้
+      var เล่นที่เลือกได้ = ท่าเล่นทั้งหมด.filter(function (k) { return พร้อม[k] && k !== ท่าก่อน; });
+      if (ท่าก่อน !== "ยืน" && ตอนนี้ - ยืนล่าสุด > ไม่ได้ทำนานสุด) return "ยืน";
+      if (เดินได้ && ท่าก่อน !== "เดิน" && ตอนนี้ - เดินล่าสุด > ไม่ได้ทำนานสุด) return "เดิน";
+      if (เล่นที่เลือกได้.length && ตอนนี้ - เล่นล่าสุด > ไม่ได้ทำนานสุด) return สุ่มจาก(เล่นที่เลือกได้);
+      var น้ำหนัก = [];
+      if (ท่าก่อน !== "ยืน") น้ำหนัก.push(["ยืน", 4]);
+      if (เดินได้) น้ำหนัก.push(["เดิน", 3.5]);
+      เล่นที่เลือกได้.forEach(function (k) { น้ำหนัก.push([k, 1.5]); });
+      if (!น้ำหนัก.length) return "ยืน";
+      var รวม = น้ำหนัก.reduce(function (s, n) { return s + n[1]; }, 0);
+      var r = Math.random() * รวม;
+      for (var i = 0; i < น้ำหนัก.length; i++) {
+        r -= น้ำหนัก[i][1];
+        if (r < 0) return น้ำหนัก[i][0];
+      }
+      return น้ำหนัก[น้ำหนัก.length - 1][0];
+    }
+
+    function เริ่มท่า(ท่า) {
+      var รุ่น = ++รุ่นท่า;
+      clearTimeout(ตัวจับเวลา);
+      เดิน = null;
+      ท่าก่อน = ท่า;
+      // บอกท่าปัจจุบันไว้บนสนาม (data-pose) — หน้าทดสอบใช้นับลำดับท่า ไม่มีผลต่อหน้าตา
+      สนาม.setAttribute("data-pose", ท่า);
+      if (ท่า === "เดิน") {
+        var g = เรขาคณิต();
+        if (ตัวX === null) ตัวX = g.ซ้ายเดิม + g.กลางที่(หันซ้าย);
+        // ทิศสุ่ม — ถ้าชิดขอบใดเกินครึ่งตัว ให้เดินออกจากขอบนั้น
+        var ห่างซ้าย = ตัวX - g.ต่ำสุด, ห่างขวา = g.สูงสุด - ตัวX;
+        หันซ้าย = ห่างซ้าย < g.ครึ่งตัว ? false : ห่างขวา < g.ครึ่งตัว ? true : Math.random() < 0.5;
+        เดินล่าสุด = performance.now();
+        เปลี่ยนคลิป("walk", true);
+        เดิน = { จบที่: performance.now() + สุ่มช่วง(2200, 5000), ล่าสุด: performance.now() };
+      } else if (ท่า === "ยืน") {
+        ยืนล่าสุด = performance.now();
+        เปลี่ยนคลิป("idle", true);
+        ตัวจับเวลา = setTimeout(function () { if (รุ่น === รุ่นท่า) ต่อไป(); }, สุ่มช่วง(2500, 6000));
+      } else {
+        เล่นล่าสุด = performance.now();
+        เล่นครั้งเดียว(ท่า).then(function () { if (รุ่น === รุ่นท่า) ต่อไป(); });
+      }
+    }
+
+    function ต่อไป() {
+      if (หยุด || ตอบสนอง || ลดการเคลื่อนไหว) return;
+      เริ่มท่า(เลือกท่าถัดไป());
+    }
+
+    // ── แตะเล่น (ข้อ 3) ──
+    function สุ่มประโยค() {
+      if (!ประโยคทั้งหมด.length) return "";
+      var ได้ = ประโยคทั้งหมด.filter(function (p) { return p !== ประโยคก่อน; });
+      ประโยคก่อน = สุ่มจาก(ได้.length ? ได้ : ประโยคทั้งหมด);
+      return ประโยคก่อน;
+    }
+
+    // วางลูกโป่งเหนือหัว: กึ่งกลางตรงหัว แต่ไม่ล้นขอบเวที · หางชี้ลงไปที่หัว (--tail-x)
+    function วางลูกโป่ง() {
+      var g = เรขาคณิต();
+      var k = กรอบตัว || { y0: 0, หัวX: 432 };
+      var หัวX = g.ซ้ายเดิม + เลื่อน + (หันซ้าย ? 864 - k.หัวX : k.หัวX) * g.s;
+      var บนหัว = ตัว.offsetTop + k.y0 * g.s;
+      var กว้าง = ลูกโป่ง.offsetWidth, สูง = ลูกโป่ง.offsetHeight;
+      var ซ้าย = Math.max(ระยะขอบเวที, Math.min(g.กว้างสนาม - ระยะขอบเวที - กว้าง, หัวX - กว้าง / 2));
+      var บน = Math.max(4, บนหัว - สูง - 12);
+      ลูกโป่ง.style.left = ซ้าย.toFixed(1) + "px";
+      ลูกโป่ง.style.top = บน.toFixed(1) + "px";
+      ลูกโป่ง.style.setProperty("--tail-x", Math.max(16, Math.min(กว้าง - 16, หัวX - ซ้าย)).toFixed(1) + "px");
+    }
+
+    function แสดงลูกโป่ง(ข้อความ) {
+      clearTimeout(ตัวซ่อนลูกโป่ง);
+      if (!ข้อความ) return;
+      ลูกโป่ง.textContent = ข้อความ;
+      วางลูกโป่ง();
+      ลูกโป่ง.classList.add("is-showing");
+    }
+
+    function ซ่อนลูกโป่ง() {
+      ลูกโป่ง.classList.remove("is-showing");
+      // ล้างข้อความหลังจางหาย (ล้าง live region ไม่ทำให้โปรแกรมอ่านหน้าจออ่านอะไร)
+      ตัวซ่อนลูกโป่ง = setTimeout(function () { if (!ลูกโป่ง.classList.contains("is-showing")) ลูกโป่ง.textContent = ""; }, 300);
+    }
+
+    function แตะ() {
+      if (หยุด || ตอบสนอง) return; // AC ซ.18-e
+      ตอบสนอง = true;
+      ++รุ่นท่า;                    // หยุดท่าที่ทำอยู่ — callback ของท่านั้นจะไม่ทำงานต่อ
+      clearTimeout(ตัวจับเวลา);
+      เดิน = null;
+      แสดงลูกโป่ง(สุ่มประโยค());
+      var ดีใจได้ = !ลดการเคลื่อนไหว && !!พร้อม.happy;
+      สนาม.setAttribute("data-pose", ดีใจได้ ? "happy" : "ยืน");
+      var งาน;
+      if (ดีใจได้) {
+        งาน = Promise.all([เล่นครั้งเดียว("happy"), รอ(เวลาลูกโป่งขั้นต่ำ)]);
+      } else {
+        if (!ลดการเคลื่อนไหว) เปลี่ยนคลิป("idle", true); // กำลังเดิน/เล่นอยู่ → หยุดยืนฟัง
+        งาน = รอ(เวลาลูกโป่งขั้นต่ำ);
+      }
+      งาน.then(function () {
+        if (หยุด) return;
+        ซ่อนลูกโป่ง();
+        ตอบสนอง = false;
+        if (!ลดการเคลื่อนไหว) เริ่มท่า("ยืน");
+      });
+    }
+
+    function รอ(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    function ทำลาย() {
+      หยุด = true;
+      clearTimeout(ตัวจับเวลา);
+      clearTimeout(ตัวซ่อนลูกโป่ง);
+      Object.keys(วิดีโอ).forEach(function (k) { วิดีโอ[k].pause(); });
+    }
+
+    if (เล่นได้) ตัว.addEventListener("click", แตะ); // ปุ่มจริง: คลิก/แตะ/Enter/Space มาที่ click ทั้งหมด
+
+    โหลดท่า("idle").then(function (v) {
+      if (หยุด) return;
+      ปัจจุบัน = v;
       if (ลดการเคลื่อนไหว) {
         v.addEventListener("loadeddata", function () { if (!หยุด) วาดเฟรม(); }, { once: true });
         return;
       }
+      v.loop = true;
       var p = v.play();
       if (p && p.catch) p.catch(function () { /* autoplay ถูกบล็อก — ยังวาดเฟรมแรกได้ */ });
-      วนวาด();
+      requestAnimationFrame(วนวาด);
+      if (!เล่นได้) return;
+      // ท่าเพิ่มโหลดหลังท่ายืนพร้อม (ภาพแรกขึ้นเร็ว) · โหลดไม่ได้ = ข้ามท่านั้นเงียบๆ (ข้อ 8)
+      ท่าเพิ่มของ(speciesKey).forEach(function (ท่า) {
+        if (ท่า === "idle" || วิดีโอ[ท่า]) return;
+        โหลดท่า(ท่า).catch(function (e) { console.warn("ข้ามท่า " + ท่า + ": " + e.message); delete วิดีโอ[ท่า]; });
+      });
+      เดินล่าสุด = เล่นล่าสุด = ยืนล่าสุด = performance.now();
+      เริ่มท่า("ยืน");
     }).catch(function (e) {
       // คลิปโหลดไม่ได้: ซ่อนกล่องภาพทั้งกล่อง ปุ่มอื่นบนหน้ายังใช้ได้ตามปกติ (ซ.17 ข้อ 5)
       console.error(e);
+      ทำลาย();
       ที่วาง.innerHTML = "";
     });
 
-    return { ทำลาย: ทำลาย };
+    return { ทำลาย: ทำลาย, ตั้งประโยค: ตั้งประโยค };
   };
 
   window.สร้างเวทีต่อสู้ = function (ที่วาง, speciesA, speciesB) {
@@ -400,13 +788,14 @@
       "</div>";
 
     var สนาม = ที่วาง.querySelector(".battle-arena");
+    ติดภาพฉาก(สนาม);
     var ฝั่ง = {
       A: ที่วาง.querySelector('[data-side="A"]'),
       B: ที่วาง.querySelector('[data-side="B"]')
     };
     var ตัวละคร = {
-      A: สร้างตัวละคร(ฝั่ง.A.querySelector("canvas"), configA, false),
-      B: สร้างตัวละคร(ฝั่ง.B.querySelector("canvas"), configB, true)
+      A: สร้างตัวละคร(ฝั่ง.A.querySelector("canvas"), configA, false, ท่าเพิ่มของ(speciesA)),
+      B: สร้างตัวละคร(ฝั่ง.B.querySelector("canvas"), configB, true, ท่าเพิ่มของ(speciesB))
     };
 
     // ลูกพลังงานที่ยิงตรงแนวนอนจากคทาไปหาเป้า — ใช้คลิป projectile ของฝ่ายผู้ยิง (ปักไว้เฟรมเดียว)
@@ -461,11 +850,21 @@
     var เวลาบินพลาด = 700;
 
     // จุดในสนาม (พิกัดเทียบกับ .battle-arena): ปลายคทาของผู้ยิง (ค่อนไปทางคู่ต่อสู้ ระดับอก) / ลำตัวของเป้า
-    function จุดของ(ฝั่งไหน, ส่วน) {
+    // [แก้ 2026-12-06] getBoundingClientRect ให้ค่าหลังซูม CSS (`zoom`) แต่ style.left/top ของลูกพลังเป็นหน่วยก่อนซูม
+    // ถ้าหน้าถูกซูม (เช่นสคริปต์อัดคลิปใส่ html{zoom:1.35}) ลูกไฟจะบินเลยเป้าและต่ำลงไปเรี่ยพื้น → หารด้วยอัตราซูมกลับเป็นหน่วยเดียวกัน
+    // หน้าไม่ซูม (ใช้งานปกติ + ซูมเบราว์เซอร์ด้วย Ctrl/+) อัตรา = 1 ผลเท่าเดิม
+    function กรอบในสนาม(ฝั่งไหน) {
       var a = สนาม.getBoundingClientRect();
       var r = ฝั่ง[ฝั่งไหน].getBoundingClientRect();
-      var กลางX = r.left - a.left + r.width / 2;
-      var บน = r.top - a.top;
+      var z = สนาม.offsetWidth > 0 ? a.width / สนาม.offsetWidth : 1;
+      if (!(z > 0)) z = 1;
+      return { left: (r.left - a.left) / z, top: (r.top - a.top) / z, width: r.width / z, height: r.height / z };
+    }
+
+    function จุดของ(ฝั่งไหน, ส่วน) {
+      var r = กรอบในสนาม(ฝั่งไหน);
+      var กลางX = r.left + r.width / 2;
+      var บน = r.top;
       if (ส่วน === "คทา") {
         return { x: กลางX + (ฝั่งไหน === "A" ? 1 : -1) * r.width * 0.18, y: บน + r.height * 0.45 };
       }
@@ -474,10 +873,9 @@
 
     // แปลงพิกัดในเฟรมคลิป (864×496) เป็นพิกัดในสนาม — ฝั่ง B กลับด้านภาพ จึงกลับแกน x ด้วย
     function จุดจากเฟรม(ฝั่งไหน, fx, fy) {
-      var a = สนาม.getBoundingClientRect();
-      var r = ฝั่ง[ฝั่งไหน].getBoundingClientRect();
+      var r = กรอบในสนาม(ฝั่งไหน);
       var สัดส่วนX = ฝั่งไหน === "B" ? 1 - fx / 864 : fx / 864;
-      return { x: r.left - a.left + r.width * สัดส่วนX, y: r.top - a.top + r.height * (fy / 496), กว้าง: r.width };
+      return { x: r.left + r.width * สัดส่วนX, y: r.top + r.height * (fy / 496), กว้าง: r.width };
     }
 
     function วางลูก(x, y) {
@@ -675,6 +1073,12 @@
       },
       ข้อความลอย: ข้อความลอย,
       หมดแรง: function (ฝั่งไหน) { ฝั่ง[ฝั่งไหน].classList.add("is-ko"); เชียร์(3000); },
+      // [เพิ่ม 2026-12-06 สเปก 02 ซ.18 ข้อ 6] รีเพลย์จบ: ผู้ชนะเล่นท่าดีใจ 1 ครั้งแล้วกลับท่ายืน
+      // ฝั่งแพ้คงพฤติกรรมเดิม (หมดแรง = จางเป็นเงา) · คืน Promise<bool> (false = สายนี้ไม่มีคลิปดีใจ)
+      ดีใจ: function (ฝั่งไหน) {
+        if (!ตัวละคร[ฝั่งไหน]) return Promise.resolve(false);
+        return ตัวละคร[ฝั่งไหน].เล่นดีใจ();
+      },
       รีเซ็ต: function () {
         ฝั่ง.A.classList.remove("is-ko", "is-blocking");
         ฝั่ง.B.classList.remove("is-ko", "is-blocking");

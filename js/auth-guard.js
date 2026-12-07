@@ -97,8 +97,11 @@
     if (!กล่อง) return;
 
     var บทบาท = ป้ายบทบาท[window.CURRENT_USER.role] || window.CURRENT_USER.role;
+    // [แก้ 2026-12-06 รีวิว] ห่อชื่อด้วย span.nav-name ให้ CSS ตัดเป็น … ได้ — เดิมชื่อ/อีเมลยาว ๆ ดันทั้งหน้าให้เลื่อนซ้าย-ขวาบนมือถือ
+    // (title เก็บชื่อเต็มไว้ให้ชี้ดูได้)
+    var ชื่อเต็ม = window.CURRENT_USER.name + " (" + บทบาท + ")";
     กล่อง.innerHTML =
-      esc(window.CURRENT_USER.name) + " (" + esc(บทบาท) + ") " +
+      '<span class="nav-name" title="' + esc(ชื่อเต็ม) + '">' + esc(ชื่อเต็ม) + "</span> " +
       '<button type="button" id="ปุ่มออกจากระบบ" class="btn-ghost">ออกจากระบบ</button>';
 
     document.getElementById("ปุ่มออกจากระบบ").addEventListener("click", function () {

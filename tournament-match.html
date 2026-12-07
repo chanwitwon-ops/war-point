@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>รายละเอียดแมตช์ · war-point</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/pet-animation.css">
   <script src="js/util.js" defer></script>
   <script src="js/firebase-config.js"></script>
@@ -20,7 +21,7 @@
 <body>
   <div id="nav"></div>
 
-  <div class="container">
+  <div class="container container-wide">
     <div class="top-links">
       <a id="ลิงก์กลับผัง" href="tournament.html">← กลับไปผังทัวนาเมนต์</a>
     </div>
@@ -43,7 +44,7 @@
         <p class="stage-headline" id="ข้อความใต้ภาพ"></p>
         <p class="counter" id="ตัวนับเหตุการณ์"></p>
         <div class="btn-row playback">
-          <button type="button" class="btn-ok" id="ปุ่มเล่น">▶ เล่น</button>
+          <button type="button" class="btn btn-lg" id="ปุ่มเล่น">▶ เล่น</button>
           <button type="button" class="btn-ghost" id="ปุ่มก้าวถัดไป">ก้าวถัดไป</button>
           <button type="button" class="btn-ghost" id="ปุ่มกลับไปต้น">กลับไปต้น</button>
           <button type="button" class="btn-ghost" id="ปุ่มความเร็ว" aria-pressed="false">⏩ เร็ว ×2</button>
@@ -61,10 +62,10 @@
         <div id="กล่องผลสรุป"></div>
       </div>
 
-      <div class="card">
-        <p class="section-title">บันทึกเหตุการณ์</p>
+      <details class="card event-log-card">
+        <summary class="section-title">บันทึกเหตุการณ์ทั้งหมด (กดเพื่อเปิดดู)</summary>
         <ol class="event-log" id="บันทึกเหตุการณ์"></ol>
-      </div>
+      </details>
     </div>
   </div>
 </body>
