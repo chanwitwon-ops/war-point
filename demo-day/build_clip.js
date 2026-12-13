@@ -16,7 +16,7 @@ const FPS = 30;
 
 // เทคที่ใช้ (ล็อกชื่อไฟล์ไว้ — อัดใหม่แล้วต้องมาแก้ชื่อ + เวลาเข้า/ออกที่นี่ เวลาอ่านจาก log ของ record_demo.js)
 const TAKE = {
-  S1S2: "S1S2-2026-12-07T01-33-23.webm",
+  S1S2: "S1S2-2026-12-07T03-52-49.webm", // [อัดใหม่ 2026-12-07 ค่ำ] หัวข้อ "รายการส่งงาน" ตรงเว็บจริง
   S3: process.env.S3_TAKE || "S3-2026-12-07T02-39-03.webm", // อัดผ่าน Google AI Studio (gemini-3.5-flash-lite) · AI ตอบใน 2.4 วิ
   S4: "S4-2026-12-07T01-24-23.webm", // เทคก่อนส่งข้อสอบ: แต้ม 37 → ฉาก S5 ส่งแล้วขึ้น 57 เรื่องต่อกันพอดี
   S5: "S5-2026-12-07T01-30-29.webm", // เทคส่งจริงครั้งเดียว (100/100)
@@ -25,7 +25,8 @@ const TAKE = {
 
 // ลำดับฉาก: in/out = วินาทีในไฟล์เทค · subs = [รหัสบท, เริ่ม, จบ] นับจากต้นฉากนี้
 const SCENES = [
-  { id: "S1S2", take: "S1S2", in: 4.0, out: 21.0, subs: [["N01", 0.4, 5.6], ["N02", 8.6, 12.6], ["N03", 12.7, 16.8]] },
+  // [2026-12-13 เสียง Botnoi Ava] N02/N03 ยาว ~5.9 วิ → เริ่ม N02 ตอนหน้ารายการขึ้นแล้ว (~6 วิ) + ค้างเฟรมท้าย (ตารางเปิดนิ่งอยู่แล้ว) 2.8 วิ
+  { id: "S1S2", take: "S1S2", in: 3.0, out: 20.0, hold: 2.8, subs: [["N01", 0.4, 7.0], ["N02", 7.2, 13.1], ["N03", 13.3, 19.5]] },
   TAKE.S3
     ? { id: "S3", take: "S3", in: +(process.env.S3_IN || 1.0), out: +(process.env.S3_OUT || 21.0), subs: [["N04", 0.4, 5.9], ["N05", 12.0, 17.0]], ai: [5.8, 10.5] }
     : { id: "S3", placeholder: "ฉาก S3 · AI ออกข้อสอบ — รออัด (ต้องเปิด AI proxy)", dur: 22, subs: [["N04", 0.4, 5.4], ["N05", 14, 18.6]], ai: [0.5, 12] },
@@ -124,7 +125,9 @@ function buildSegment(sc, i) {
   if (sc.take) {
     const f = path.join(VID, TAKE[sc.take]);
     if (!fs.existsSync(f)) throw new Error("ไม่พบไฟล์เทค " + f);
-    sh(["-i", f, "-ss", String(sc.in), "-to", String(sc.out), "-vf", `fps=${FPS},scale=1920:1080:flags=lanczos,setsar=1`, ...enc, out]);
+    const hold = sc.hold ? `,tpad=stop_mode=clone:stop_duration=${sc.hold}` : ""; // ค้างเฟรมสุดท้ายให้เสียงพูดจบ
+    // -ss/-to ไว้หน้า -i (ตัดที่อินพุต) — ถ้าไว้หลัง -i จะตัดเอาต์พุตทิ้งรวมเฟรมที่ tpad ค้างไว้
+    sh(["-ss", String(sc.in), "-to", String(sc.out), "-i", f, "-vf", `fps=${FPS},scale=1920:1080:flags=lanczos,setsar=1${hold}`, ...enc, out]);
   } else if (sc.image) {
     // ภาพนิ่งคมชัด: วางกลางพื้นมืด ตัดขอบขวา 48px (กันตัวอักษรคอลัมน์ข้าง ๆ โผล่) แล้วซูมเข้าช้า ๆ 1.00 → 1.06
     const frames = Math.round(sc.dur * FPS);
@@ -171,9 +174,17 @@ function voiceFile(id) {
   let last = "0:v", n = 1;
   const srt = [];
   const voices = [];
+  const allStarts = SCENES.flatMap((sc, i) => sc.subs.map(([, a]) => starts[i] + a)).sort((x, y) => x - y);
   SCENES.forEach((sc, i) => {
     for (const [id, a, b] of sc.subs) {
-      const s = starts[i] + a, e = Math.min(starts[i] + b, total);
+      const s = starts[i] + a;
+      let e = Math.min(starts[i] + b, total);
+      const vf0 = voiceFile(id);
+      if (vf0) { // มีเสียงพากย์ → ซับค้างจนเสียงจบ (+0.2 วิ) แต่ไม่ทับซับท่อนถัดไป
+        const next = allStarts.find((x) => x > s + 0.01) ?? total;
+        e = Math.min(Math.max(e, s + probeDur(vf0) + 0.2), next - 0.1, total);
+        if (s + probeDur(vf0) > next) console.log(`   ⚠️ ${id} เสียงยาวเกินช่วง ${(s + probeDur(vf0) - next).toFixed(2)} วิ`);
+      }
       inputs.push("-i", path.join(WORK, `sub_${id}.png`));
       filters.push(`[${last}][${n}:v]overlay=0:0:enable='between(t,${s.toFixed(2)},${e.toFixed(2)})'[v${n}]`);
       last = `v${n}`; n++;
