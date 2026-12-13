@@ -91,6 +91,17 @@ p, li, .t { font-size: 40px; line-height: 1.45; }
 .s4 .big { font-size: 220px; }
 .s4 .big .dot { color: var(--bright-yellow); }
 .s4 .t { color: var(--ink-arena-muted); margin-top: 24px; }
+/* ลิงก์คลิปบน YouTube: โชว์เฉพาะ PDF/ภาพตัวอย่าง (build_slides.js เปิดให้) บนเวทีคลิปเล่นจากไฟล์ในเครื่อง */
+.s4 .watch { display: none; position: absolute; inset: 0; text-decoration: none; color: var(--ink-arena); }
+.s4 .watch .poster { position: absolute; left: 0; top: 0; width: 100%; height: 738px; object-fit: cover; }
+.s4 .watch .shade { position: absolute; left: 0; right: 0; top: 618px; height: 120px; background: linear-gradient(to top, var(--bg-dark-deep), transparent); }
+.s4 .watch .playbtn { position: absolute; left: 50%; top: 369px; width: 220px; height: 220px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: var(--bright-yellow); color: var(--ink-on-bright); box-shadow: 0 0 0 14px var(--bg-dark-deep); display: flex; }
+.s4 .watch .playbtn svg { width: 100%; height: 100%; }
+.s4 .watch .cap { position: absolute; left: 120px; bottom: 110px; display: flex; flex-direction: column; }
+.s4 .watch .ck { font-size: 44px; font-weight: 600; }
+.s4 .watch .url { text-align: left; margin-top: 12px; font-size: 40px; }
+.s4 .watch .qrcard { position: absolute; right: 120px; bottom: 60px; padding: 12px; width: 200px; display: block; }
 /* [2026-12-13] คลิปฝังแบบอ้างไฟล์คู่กัน (videos/war-point-demo-voice.mp4 ข้าง ๆ slides.html) — เข้าแผ่นนี้แล้วเล่นเต็มเวทีเอง
    ไม่มีไฟล์/เล่นไม่ได้ = เห็นชื่อแอปตามเดิม ทีมงานเปิดคลิปจากเครื่องกลางแทนได้ */
 .s4 video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--bg-dark-deep);
@@ -181,6 +192,7 @@ body.clip-on #bar { display: none; }
   <section class="slide s4">
     <div class="big in">war-point<span class="dot">.</span></div>
     <p class="t in d1">▶ คลิปการใช้งานจริง 2 นาที</p>
+    <a class="watch" href="https://youtu.be/_NKxVpk3Bac"><img class="poster" src="slides-assets/clip-poster.jpg" alt="ภาพจากคลิป: มังกรสองตัวสู้กันในสนามประลอง"><span class="shade"></span><span class="playbtn"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 26 L78 50 L36 74 Z" fill="currentColor"/></svg></span><span class="cap"><span class="ck">▶ คลิปการใช้งานจริง 2 นาที · กดเพื่อเล่น</span><span class="url">youtu.be/_NKxVpk3Bac</span></span><span class="qrcard"><img src="slides-assets/qr-youtube.svg" alt="QR ลิงก์คลิป YouTube"></span></a>
     <video id="clip" src="videos/war-point-demo-voice.mp4" preload="auto" playsinline></video>
   </section>
 

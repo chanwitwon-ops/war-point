@@ -45,7 +45,7 @@ if (process.argv.includes("--pdf")) {
     await page.emulateMedia({ reducedMotion: "reduce" }); // ภาพนิ่ง = สถานะสุดท้ายของโมชัน
     await page.goto("file:///" + out.replace(/\\/g, "/"));
     await page.waitForTimeout(1500); // รอฟอนต์จากเน็ต (ถ้ามี)
-    await page.addStyleTag({ content: ".s4 video { display: none !important; }" }); // ภาพตัวอย่าง/PDF โชว์ชื่อแอปแทนคลิป
+    await page.addStyleTag({ content: ".s4 video { display: none !important; } .s4 .watch { display: block !important; } .s4 .big, .s4 .t { visibility: hidden; }" }); // ภาพตัวอย่าง/PDF โชว์ชื่อแอปแทนคลิป
     const total = await page.locator(".slide").count();
     const prev = path.join(DIR, "slides-assets", "preview");
     fs.mkdirSync(prev, { recursive: true });
