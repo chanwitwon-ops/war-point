@@ -248,7 +248,13 @@ service cloud.firestore {
           // js/pet-config.js: 1, 6, 16, 31, 51) — เดิมเขียน stage 4 + pointsSpent 0 ได้ฟรี
           request.resource.data.pet.pointsSpent == [1, 6, 16, 31, 51][request.resource.data.pet.stage] &&
           // [แก้ 2026-11-28 ซ.16] สายพันธุ์ต้องเป็นสายที่เปิดขาย และสเตตัสตรวจตามช่วงของสายนั้น
-          request.resource.data.pet.speciesKey in ["pixie", "dragon"] &&
+          // [แก้ 2026-12-13] ซื้อใหม่ได้แต่มังกร — Pixie เขียนได้เฉพาะเมื่อตัวเดิมในเอกสารเป็น Pixie อยู่แล้ว
+          // (สุ่มสเตตัส/วิวัฒนาการตัวเดิมต่อได้ แต่รีเซ็ตแล้วซื้อ Pixie ใหม่ไม่ได้) ต้องตรงกับ
+          // PET_PURCHASABLE_SPECIES ใน js/pet-config.js
+          (request.resource.data.pet.speciesKey == "dragon" ||
+           (request.resource.data.pet.speciesKey == "pixie" && resource != null &&
+            resource.data.get("pet", null) != null &&
+            resource.data.pet.get("speciesKey", "pixie") == "pixie")) &&
           statsValid(request.resource.data.pet.stats, request.resource.data.pet.stage + 1,
                      request.resource.data.pet.speciesKey)));
       allow delete: if false; // ไม่มีการลบสัตว์เลี้ยงทิ้ง — รีเซ็ตคือเขียน pet ใหม่ทับ ไม่ใช่ลบเอกสาร

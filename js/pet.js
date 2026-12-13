@@ -164,6 +164,11 @@
   // [เพิ่ม 2026-11-28 สเปก 02 ซ.16] เลือกสายพันธุ์ก่อนซื้อ — ใช้กับทั้งปุ่มซื้อไข่และซื้อร่างสุดท้าย
   // ราคาเท่ากันทุกสาย รายชื่อสาย/ป้ายอ่านจาก pet-config.js (PET_PURCHASABLE_SPECIES, PET_SPECIES)
   function สร้างตัวเลือกสายพันธุ์() {
+    // [แก้ 2026-12-13] เปิดขายสายเดียว (มังกร) → บอกเป็นข้อความ ไม่ต้องมีปุ่มเลือกที่มีตัวเลือกเดียว
+    if (window.PET_PURCHASABLE_SPECIES.length === 1) {
+      var สายเดียว = window.PET_SPECIES[window.PET_PURCHASABLE_SPECIES[0]];
+      return '<p class="stat-caption">สายพันธุ์: ' + esc(สายเดียว.label) + " — " + esc(สายเดียว.style) + "</p>";
+    }
     var html = '<p class="stat-caption">เลือกสายพันธุ์ (ราคาเท่ากันทุกสาย)</p>';
     window.PET_PURCHASABLE_SPECIES.forEach(function (key, i) {
       var สาย = window.PET_SPECIES[key];

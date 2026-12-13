@@ -32,7 +32,9 @@ window.PET_SPECIES = {
   pixie: { label: "Pixie", style: "สายหลบหลีก", basePerStage: { SPD: 12, ATK: 7, ACC: 8, EVA: 12, DEF: 4, HP: 7 } },
   dragon: { label: "มังกร", style: "สายสมดุล", basePerStage: { SPD: 6, ATK: 9, ACC: 7, EVA: 7, DEF: 6, HP: 9 } }
 };
-window.PET_PURCHASABLE_SPECIES = ["pixie", "dragon"];
+// [แก้ 2026-12-13] ซื้อได้แต่มังกร (ผู้ใช้: ทำคลิปท่าทางครบแค่มังกร 9 ท่า Pixie มี 5) — Pixie ยังอยู่ใน PET_SPECIES
+// เพื่อให้ตัวที่มีอยู่แล้วแสดง/สู้ได้ตามเดิม ซื้อใหม่ไม่ได้ (firestore.rules กันซ้ำ)
+window.PET_PURCHASABLE_SPECIES = ["dragon"];
 
 // คืน key ที่ใช้ได้ (ไม่ส่ง / ไม่รู้จัก = pixie — สัตว์เลี้ยงก่อนมีหลายสายเป็น Pixie ทั้งหมด)
 window.สายพันธุ์หรือค่าเริ่มต้น = function (speciesKey) {
@@ -54,7 +56,7 @@ window.PET_STAGE_STATS = [0, 1, 2, 3, 4].map(function (ขั้น) {
 
 window.PET_STAGE_LABELS = ["ไข่", "ร่างที่ 1", "ร่างที่ 2", "ร่างที่ 3", "ร่างที่ 4 (ร่างสุดท้าย)"];
 
-window.PET_PURCHASABLE_SPECIES_KEY = "pixie";
+window.PET_PURCHASABLE_SPECIES_KEY = "dragon"; // [แก้ 2026-12-13] ค่าเริ่มต้นตอนซื้อ = มังกร
 
 window.PET_STAGE_CUMULATIVE_COST = (function () {
   var สะสม = 0;

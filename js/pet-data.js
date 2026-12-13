@@ -100,7 +100,7 @@
   };
 
   // [เพิ่ม 2026-11-28 สเปก 02 ซ.16] ตรวจสายพันธุ์ที่ผู้ซื้อเลือก — ต้องเป็นสายที่เปิดขาย
-  // (ไม่ส่งมา = pixie เพื่อให้ผู้เรียกแบบเดิมยังทำงานเหมือนเดิม)
+  // (ไม่ส่งมา = PET_PURCHASABLE_SPECIES_KEY ซึ่งตั้งแต่ 2026-12-13 คือ dragon)
   function สายที่เลือก(speciesKey) {
     var สาย = speciesKey || window.PET_PURCHASABLE_SPECIES_KEY;
     if (window.PET_PURCHASABLE_SPECIES.indexOf(สาย) === -1) {
