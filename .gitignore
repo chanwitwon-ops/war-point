@@ -50,4 +50,6 @@ node_modules/.cache/
 # ── คลิปที่อัดสำหรับ Demo Day (ไฟล์ใหญ่ เก็บในเครื่อง) ──
 demo-day/videos/
 demo-day/voice/
+demo-day/present/
+demo-day/submit/
 demo-day/.auth/

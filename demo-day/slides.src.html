@@ -91,6 +91,12 @@ p, li, .t { font-size: 40px; line-height: 1.45; }
 .s4 .big { font-size: 220px; }
 .s4 .big .dot { color: var(--bright-yellow); }
 .s4 .t { color: var(--ink-arena-muted); margin-top: 24px; }
+/* [2026-12-13] คลิปฝังแบบอ้างไฟล์คู่กัน (videos/war-point-demo-voice.mp4 ข้าง ๆ slides.html) — เข้าแผ่นนี้แล้วเล่นเต็มเวทีเอง
+   ไม่มีไฟล์/เล่นไม่ได้ = เห็นชื่อแอปตามเดิม ทีมงานเปิดคลิปจากเครื่องกลางแทนได้ */
+.s4 video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--bg-dark-deep);
+  opacity: 0; transition: opacity .4s; }
+.s4 video.play { opacity: 1; }
+body.clip-on #bar { display: none; }
 
 /* แผ่น 5 */
 .s5 .cols { display: grid; grid-template-columns: 1fr 860px; gap: 56px; flex: 1; align-items: start; }
@@ -164,8 +170,8 @@ p, li, .t { font-size: 40px; line-height: 1.45; }
   <section class="slide s3">
     <h2 class="in">เริ่มจากคุยกับครูจริง</h2>
     <div class="steps">
-      <div class="step in d1"><div class="n c1">1</div><h3>คุย</h3><p>ครู ป.3 หนึ่งคน (ภรรยา) + ตอนเด็กเราก็ไม่ทำงาน</p></div>
-      <div class="step in d2"><div class="n c2">2</div><h3>เข้าใจ</h3><p>เด็กไม่ได้ขี้เกียจ แต่ไม่มีเหตุผลให้ทำตอนนี้</p></div>
+      <div class="step in d1"><div class="n c1">1</div><h3>คุย</h3><p>ครู ป.3 เจอว่าเด็ก<br>ห่วงเล่น ห่วงคุย<br>ไม่ตั้งใจฟังตอนสอน</p></div>
+      <div class="step in d2"><div class="n c2">2</div><h3>เข้าใจ</h3><p>ไม่ตั้งใจฟัง<br>→ ทำงานต่อไม่ได้<br>ไม่มีแรงจูงใจ<br>→ ไม่รีบทำให้เสร็จ<br><span class="hl">การเรียนต้องสนุก<br>และมีรางวัล</span></p></div>
       <div class="step in d3"><div class="n c3">3</div><h3>ลอง</h3><p>ต้นแบบ 3 แบบ ตัดการให้อาหาร ไม่ให้คนว่างได้เปรียบ</p></div>
       <div class="step in d4"><div class="n c4">4</div><h3>สร้าง</h3><p>เว็บจริงบน Firebase ใช้ได้ทั้งครูและนักเรียน</p></div>
     </div>
@@ -175,6 +181,7 @@ p, li, .t { font-size: 40px; line-height: 1.45; }
   <section class="slide s4">
     <div class="big in">war-point<span class="dot">.</span></div>
     <p class="t in d1">▶ คลิปการใช้งานจริง 2 นาที</p>
+    <video id="clip" src="videos/war-point-demo-voice.mp4" preload="auto" playsinline></video>
   </section>
 
   <!-- 5 · AI ทำอะไร / ระวังอะไร + ผลก่อน-หลัง -->
@@ -250,20 +257,43 @@ var DATA = { manualMin: "30–60", aiMin: "ราว 5" };
       if (p < 1) requestAnimationFrame(tick);
     })(t0);
   }
+  // คลิปแผ่น 4: เข้าแผ่น = เล่นตั้งแต่ต้น · ออกจากแผ่น = หยุด · ระหว่างเล่น Space/Enter/คลิก = หยุดชั่วคราว/เล่นต่อ
+  // (กันกดพลาดข้ามคลิป) · ลูกศรขวา/PageDown = ไปแผ่นถัดไปเสมอ · คลิปจบแล้ว Space ไปแผ่นถัดไปตามปกติ
+  var clip = document.getElementById("clip");
+  var clipBroken = false;
+  if (clip) clip.addEventListener("error", function () { clipBroken = true; clip.classList.remove("play"); document.body.classList.remove("clip-on"); });
+  function onClip() { return clip && !clipBroken && slides[cur].contains(clip); }
+  function clipBusy() { return onClip() && clip.classList.contains("play") && !clip.ended; }
+  function syncClip() {
+    if (!clip) return;
+    if (onClip()) {
+      clip.currentTime = 0;
+      var p = clip.play();
+      var on = function () { clip.classList.add("play"); document.body.classList.add("clip-on"); };
+      if (p && p.then) p.then(on, function () { /* เบราว์เซอร์บล็อกเล่นอัตโนมัติ: กด Space เพื่อเล่น */ }); else on();
+    } else {
+      clip.pause(); clip.classList.remove("play"); document.body.classList.remove("clip-on");
+    }
+  }
+  function toggleClip() {
+    if (clip.paused) { clip.play(); clip.classList.add("play"); document.body.classList.add("clip-on"); } else clip.pause();
+  }
   function show(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
+    syncClip();
     slides.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
     [].forEach.call(bar.children, function (b, k) { b.classList.toggle("on", k <= cur); });
     [].forEach.call(slides[cur].querySelectorAll(".count"), countUp);
     if (location.hash !== "#" + (cur + 1)) history.replaceState(null, "", "#" + (cur + 1));
   }
   addEventListener("keydown", function (e) {
-    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) !== -1) { e.preventDefault(); show(cur + 1); }
+    if ((e.key === " " || e.key === "Enter") && onClip() && (clipBusy() || !clip.classList.contains("play"))) { e.preventDefault(); toggleClip(); }
+    else if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) !== -1) { e.preventDefault(); show(cur + 1); }
     else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) !== -1) { e.preventDefault(); show(cur - 1); }
     else if (e.key === "Home") show(0);
     else if (e.key === "End") show(slides.length - 1);
   });
-  addEventListener("click", function (e) { show(e.clientX < innerWidth * 0.25 ? cur - 1 : cur + 1); });
+  addEventListener("click", function (e) { if (clipBusy()) { toggleClip(); return; } show(e.clientX < innerWidth * 0.25 ? cur - 1 : cur + 1); });
   addEventListener("resize", fit);
   fit();
   show((parseInt(location.hash.slice(1), 10) || 1) - 1);

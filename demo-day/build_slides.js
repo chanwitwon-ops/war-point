@@ -23,6 +23,20 @@ const out = path.join(DIR, "slides.html");
 fs.writeFileSync(out, html);
 console.log(`ฝังภาพ ${n} ไฟล์ → ${out} (${(fs.statSync(out).size / 1024).toFixed(0)} KB)`);
 
+// ชุดพกไปเวที: present/slides.html + present/videos/<คลิป> — สไลด์แผ่น 4 อ้างคลิปแบบ path สัมพัทธ์ ต้องย้ายไปทั้งโฟลเดอร์
+const clipRel = (html.match(/<video[^>]+src="([^"]+)"/) || [])[1];
+if (clipRel) {
+  const clipSrc = path.join(DIR, clipRel);
+  if (!fs.existsSync(clipSrc)) console.log(`⚠️ ไม่พบคลิป ${clipRel} — สไลด์แผ่น 4 จะโชว์แค่ชื่อแอป (ประกอบคลิปด้วย build_clip.js ก่อน)`);
+  else {
+    const pack = path.join(DIR, "present");
+    fs.mkdirSync(path.join(pack, path.dirname(clipRel)), { recursive: true });
+    fs.copyFileSync(out, path.join(pack, "slides.html"));
+    fs.copyFileSync(clipSrc, path.join(pack, clipRel));
+    console.log(`ชุดพกไปเวที → ${pack} (slides.html + ${clipRel} ${(fs.statSync(clipSrc).size / 1048576).toFixed(1)} MB)`);
+  }
+}
+
 if (process.argv.includes("--pdf")) {
   (async () => {
     const { chromium } = require("@playwright/test");
@@ -31,6 +45,7 @@ if (process.argv.includes("--pdf")) {
     await page.emulateMedia({ reducedMotion: "reduce" }); // ภาพนิ่ง = สถานะสุดท้ายของโมชัน
     await page.goto("file:///" + out.replace(/\\/g, "/"));
     await page.waitForTimeout(1500); // รอฟอนต์จากเน็ต (ถ้ามี)
+    await page.addStyleTag({ content: ".s4 video { display: none !important; }" }); // ภาพตัวอย่าง/PDF โชว์ชื่อแอปแทนคลิป
     const total = await page.locator(".slide").count();
     const prev = path.join(DIR, "slides-assets", "preview");
     fs.mkdirSync(prev, { recursive: true });
